@@ -21,6 +21,7 @@ var factory: WorldFactory = null
 var spawn: WorldSpawner = null
 var net: WorldNet = null
 var fx: WorldEffects = null
+var zone: WorldZone = null
 
 @onready var map: WorldMap = $Map
 @onready var resource_root: Node2D = $Map/Resources
@@ -43,6 +44,7 @@ func _ready() -> void:
 	fx = WorldEffects.new()
 	fx.setup(self)
 	controls.setup_camera()
+	controls.setup_extras()
 	spawn.build_resources()
 	spawner.spawn_function = Callable(self, "_spawn_entity")
 	hud.call("bind_world", self)
@@ -64,6 +66,7 @@ func _on_player_ready(player: Player) -> void:
 	local_player = player
 	hud.call("bind_player", player)
 	pcam.follow_target = player
+	controls.set_vision(player.clan)
 	if GameState.backend == GameState.Backend.GDSYNC:
 		player.setup_gdsync_replication()
 	if player.state == Player.State.IN_PLANE:
@@ -118,6 +121,11 @@ func find_nearest_resource(world_position: Vector2, radius: float) -> Interactab
 	return spawn.find_nearest_resource(world_position, radius)
 
 
+## Objet posé par une capacité (tourelle de l'Ingénieur, mur).
+func spawn_deployable(kind: int, caster: Player, spot: Vector2, facing: Vector2) -> void:
+	spawn.spawn_deployable(kind, caster, spot, facing)
+
+
 func spawn_pulse(world_position: Vector2, color: Color, radius: float) -> void:
 	fx.pulse(world_position, color, radius)
 
@@ -133,6 +141,7 @@ func speed_multiplier_at(world_position: Vector2) -> float:
 # ------------------------------------------------------------------ API appelée par l'interface
 
 func zoom_by(factor: float) -> void: controls.zoom_by(factor)
+func shake(strength: float = 1.0) -> void: controls.shake(strength)
 func restart_match() -> void: controls.restart_match()
 func back_to_menu() -> void: controls.back_to_menu()
 func player_count() -> int: return players.size()

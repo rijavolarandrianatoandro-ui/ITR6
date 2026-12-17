@@ -10,7 +10,7 @@ enum Kind { TREE, ROCK }
 const KIND_DATA: Dictionary = {
 	Kind.TREE: {
 		"name": "Arbre",
-		"hp": 60.0,
+		"hp": 45.0,
 		"wood": 6,
 		"stone": 0,
 		"size": 26.0,
@@ -19,7 +19,7 @@ const KIND_DATA: Dictionary = {
 	},
 	Kind.ROCK: {
 		"name": "Rocher",
-		"hp": 110.0,
+		"hp": 70.0,
 		"wood": 0,
 		"stone": 5,
 		"size": 26.0,
@@ -46,7 +46,7 @@ func _ready() -> void:
 	collision_mask = 0
 	visuals = ResourceVisuals.new()
 	visuals.setup(self)
-	visuals.apply_kind(kind)
+	_apply_kind()
 
 
 func _process(delta: float) -> void:
@@ -58,6 +58,14 @@ func _process(delta: float) -> void:
 func setup(kind_id: int, id: int) -> void:
 	kind = kind_id
 	net_id = id
+	if is_node_ready():
+		_apply_kind()
+
+
+## Applique les PV du type (arbre ou rocher) puis le rendu correspondant.
+func _apply_kind() -> void:
+	max_hp = float(data()["hp"])
+	health = max_hp
 	if visuals != null:
 		visuals.apply_kind(kind)
 
@@ -77,6 +85,11 @@ func take_damage(amount: float, from: Node = null) -> void:
 	if visuals != null:
 		visuals.hit()
 		visuals.update_health_bar()
+	if from is Player:
+		var hitter: Player = from as Player
+		PlayerWorld.shake(hitter, 0.8)
+		if not hitter.is_bot:
+			Sfx.play(Sfx.Sound.CHOP_WOOD if kind == Kind.TREE else Sfx.Sound.HIT_STONE)
 	if health <= 0.0:
 		_destruct(from)
 

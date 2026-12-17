@@ -79,10 +79,18 @@ func build_plane(data: Dictionary) -> DropPlane:
 
 func bot(data: Dictionary) -> Bot:
 	var node: Bot = BOT_SCENE.instantiate() as Bot
+	prepare_bot(node, data)
+	return node
+
+
+## Configure un bot déjà instancié (chemin GD-Sync, qui instancie lui-même) et
+## l'enregistre dans la scène : la liste sert au compte des survivants.
+func prepare_bot(node: Bot, data: Dictionary) -> void:
 	node.world = _world
 	node.configure(int(data.get("index", 1)), int(data.get("weapon", Crafting.Weapon.FISTS)),
 		data.get("pos", Vector2.ZERO), float(data.get("speed_scale", 1.0)))
-	return node
+	if not _world.bots.has(node):
+		_world.bots.append(node)
 
 
 func projectile(data: Dictionary) -> Projectile:

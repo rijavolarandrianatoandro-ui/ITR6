@@ -35,7 +35,8 @@ func has_player() -> bool:
 	if target_player == null or not is_instance_valid(target_player):
 		target_player = null
 		return false
-	if target_player.state == Player.State.DEAD:
+	if target_player.state == Player.State.DEAD or target_player.health.is_protected() \
+			or target_player.state == Player.State.FALLING:
 		target_player = null
 		return false
 	return true
@@ -58,6 +59,9 @@ func find_nearest_player(actor: Bot) -> Player:
 	for node: Node in actor.get_tree().get_nodes_in_group(Layers.GROUP_PLAYER):
 		var other: Player = node as Player
 		if other == null or other.state == Player.State.DEAD:
+			continue
+		# Ni un parachutiste ni un joueur encore protégé par son atterrissage.
+		if other.state == Player.State.FALLING or other.health.is_protected():
 			continue
 		var distance: float = actor.global_position.distance_to(other.global_position)
 		if distance < best_distance:

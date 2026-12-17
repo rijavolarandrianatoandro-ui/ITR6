@@ -17,6 +17,7 @@ var wander_dir: Vector2 = Vector2.RIGHT
 var wander_timer: float = 0.0
 var decision_timer: float = 0.0
 var speed_scale: float = 1.0
+var bot_ability: BotAbility = BotAbility.new()
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -57,6 +58,9 @@ func _on_died() -> void:
 # --- IA : remplace les entrées du joueur -----------------------------------
 
 func control_dir() -> Vector2:
+	var escape: Vector2 = _zone_escape()
+	if escape != Vector2.ZERO:
+		return escape
 	_decide_targets()
 	if targeting.has_player():
 		var to_player: Vector2 = targeting.target_player.global_position - global_position
@@ -69,9 +73,20 @@ func control_dir() -> Vector2:
 	return _wander()
 
 
-func control_actions(_delta: float) -> void:
+## Hors de la zone : le bot abandonne sa cible et fonce vers le centre.
+func _zone_escape() -> Vector2:
+	var zone: WorldZone = (world.get("zone") as WorldZone) if world != null else null
+	if zone == null or zone.is_inside(global_position):
+		return Vector2.ZERO
+	aim_dir = (zone.center - global_position).normalized()
+	visuals.set_facing(aim_dir)
+	return aim_dir
+
+
+func control_actions(delta: float) -> void:
 	if targeting.has_player():
 		_fight(targeting.target_player)
+		bot_ability.consider(self, delta, targeting.target_player.global_position)
 	elif targeting.has_resource():
 		_harvest(targeting.target_resource)
 
@@ -81,6 +96,8 @@ func _wander() -> Vector2:
 	if wander_timer <= 0.0:
 		wander_timer = _rng.randf_range(1.2, 2.6)
 		wander_dir = Vector2.from_angle(_rng.randf_range(0.0, TAU))
+	aim_dir = wander_dir
+	visuals.set_facing(wander_dir)
 	return wander_dir
 
 

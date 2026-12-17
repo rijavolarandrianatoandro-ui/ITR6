@@ -6,17 +6,21 @@ extends RefCounted
 ## (`World.players`, `World.bots`, `World.resources`).
 
 const RESOURCE_COUNT: int = 620
+const MATCH_SIZE: int = 8
 const ROCK_RATIO: float = 0.62
 const BOT_MIN_DISTANCE: float = 300.0
 const RESOURCE_MIN_DISTANCE: float = 44.0
 
 var _world: World = null
 var _factory: WorldFactory = null
+var bot_spawn: BotSpawn = null
 
 
 func setup(world: World, factory: WorldFactory) -> void:
 	_world = world
 	_factory = factory
+	bot_spawn = BotSpawn.new()
+	bot_spawn.setup(world, factory)
 
 
 ## Point d'entrée du MultiplayerSpawner : une donnée => un nœud.
@@ -52,25 +56,9 @@ func build_resources() -> void:
 		_world.resources[index] = resource
 
 
-## Bots IA (mode solo uniquement) : arme répartie en boucle, vitesse variable.
+## Bots IA : réglage du menu en solo, places libres en multijoueur (voir BotSpawn).
 func spawn_bots() -> void:
-	var count: int = clampi(GameState.bot_count, 5, 10)
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = GameState.match_seed + 31337
-	var positions: Array[Vector2] = _world.map.random_land_positions(
-		count, rng, BOT_MIN_DISTANCE)
-	var weapons: Array[int] = [Crafting.Weapon.FISTS, Crafting.Weapon.SPEAR, Crafting.Weapon.BOW]
-	for index: int in count:
-		var data: Dictionary = {
-			"kind": "bot",
-			"index": index + 1,
-			"weapon": weapons[index % weapons.size()],
-			"pos": positions[index] if index < positions.size() else _world.map.map_size_px() * 0.5,
-			"speed_scale": rng.randf_range(0.85, 1.05),
-		}
-		var bot: Bot = _factory.bot(data)
-		_world.entity_root.add_child(bot)
-		_world.bots.append(bot)
+	bot_spawn.spawn_all()
 
 
 ## Avion de largage : spawné par le serveur en ENet, localement sinon.
@@ -84,6 +72,16 @@ func spawn_plane() -> Node:
 	var plane: DropPlane = _factory.build_plane(data)
 	_world.entity_root.add_child(plane)
 	return plane
+
+
+## Objet posé par une capacité : tourelle ou mur, ajouté à la racine des entités.
+func spawn_deployable(kind: int, caster: Player, spot: Vector2, facing: Vector2) -> Deployable:
+	if _world == null or _world.entity_root == null or caster == null:
+		return null
+	var deployable: Deployable = Deployable.new()
+	_world.entity_root.add_child(deployable)
+	deployable.setup(kind, caster, spot, facing)
+	return deployable
 
 
 ## Crée le personnage d'un pair s'il n'existe pas encore.

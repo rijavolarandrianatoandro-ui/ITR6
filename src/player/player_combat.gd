@@ -5,6 +5,9 @@ extends RefCounted
 ## Responsabilité unique : transformer une intention (tirer / agir) en coups.
 
 const MELEE_HALF_ARC: float = 1.15
+## Contre : le corps à corps fait très mal à bout portant, et perd de sa force
+## avec la distance. Un joueur à l'arc doit donc garder ses distances.
+const MELEE_POINT_BLANK: float = 1.55
 const HARVEST_COOLDOWN: float = 0.35
 const ACTION_RADIUS: float = 78.0
 
@@ -37,8 +40,10 @@ func attack() -> void:
 
 func _melee(stats: Dictionary) -> void:
 	var reach: float = float(stats["range"]) * _player.range_mult + Player.BODY_RADIUS
-	var damage: float = _player.melee_damage * 0.6 + float(stats["damage"])
+	var damage: float = (_player.melee_damage * 0.6 + float(stats["damage"])) \
+		* _player.ability.melee_multiplier()
 	var touched: bool = false
+	var hit_flesh: bool = false
 	for target: Node in _player.get_tree().get_nodes_in_group(Layers.GROUP_DAMAGEABLE):
 		if not _is_hostile(target):
 			continue
@@ -51,10 +56,16 @@ func _melee(stats: Dictionary) -> void:
 			continue
 		if absf(_player.aim_dir.angle_to(to_target)) > MELEE_HALF_ARC:
 			continue
-		target.call("take_damage", damage, _player)
+		var point_blank: float = lerpf(MELEE_POINT_BLANK, 1.0, clampf(distance / reach, 0.0, 1.0))
+		target.call("take_damage", damage * point_blank, _player)
+		hit_flesh = hit_flesh or target is Player
 		touched = true
 	var color: Color = _player.visuals.accent_color() if touched else Color(0.8, 0.8, 0.8, 0.5)
 	PlayerWorld.pulse(_player, _player.global_position + _player.aim_dir * reach * 0.5, color, reach * 0.5)
+	if touched:
+		PlayerWorld.shake(_player, 1.0)
+	if hit_flesh and not _player.is_bot:
+		Sfx.play(Sfx.Sound.HIT_FLESH)
 
 
 ## Un joueur blesse les bots et les ressources, un bot blesse les joueurs.
@@ -71,16 +82,19 @@ func _ranged(stats: Dictionary) -> void:
 	var origin: Vector2 = _player.global_position + _player.aim_dir * (Player.BODY_RADIUS + 6.0)
 	PlayerWorld.projectile(_player, origin, _player.aim_dir, damage,
 		float(stats["projectile_speed"]), float(stats["range"]) * _player.range_mult)
+	PlayerWorld.shake(_player, 0.55)
+	# La corde ne claque que pour le joueur local : six bots ne font pas un concert.
+	if not _player.is_bot:
+		Sfx.play(Sfx.Sound.SHOOT_ARROW)
 
 
-## Bouton ACTION : sauter, récolter, ou demander l'ouverture du craft.
+## Bouton ACTION : sauter en parachute, ou récolter la ressource à portée.
 func do_action() -> void:
 	match _player.state:
 		Player.State.IN_PLANE:
 			_player.jump()
 		Player.State.ALIVE:
-			if not harvest_nearby():
-				_player.notify_craft_requested()
+			harvest_nearby()
 
 
 ## Récolte la ressource à portée. Renvoie vrai si une action a été consommée.

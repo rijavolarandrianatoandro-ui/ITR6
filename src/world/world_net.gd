@@ -25,12 +25,14 @@ func begin_match() -> void:
 			if _world.multiplayer.is_server():
 				_world.spawn.spawn_plane()
 				_world.spawn.ensure_player(1)
+				_world.spawn.spawn_bots()
 			else:
 				_world.hud.call("set_status", "Attente de l'hôte...")
 				_world.request_spawn.rpc_id(1)
 		GameState.Backend.GDSYNC:
 			_world.spawn.spawn_plane()
 			instantiate_gdsync_player()
+			_world.spawn.spawn_bots()
 		_:
 			_world.spawn.spawn_plane()
 			_world.spawn.ensure_player(1)

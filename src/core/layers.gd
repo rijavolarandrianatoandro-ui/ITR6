@@ -3,12 +3,14 @@ extends RefCounted
 
 ## Couches de collision et noms de groupes partagés par tout le prototype.
 ##
-## bits : 1 = joueurs, 2 = ressources destructibles, 4 = bots, 8 = projectiles.
+## bits : 1 = joueurs, 2 = ressources destructibles, 4 = bots, 8 = projectiles,
+## 16 = murs posés par l'Ingénieur.
 
 const PLAYER: int = 1
 const RESOURCE: int = 2
 const BOT: int = 4
 const PROJECTILE: int = 8
+const WALL: int = 16
 
 const GROUP_DAMAGEABLE: StringName = &"damageable"
 const GROUP_PLAYER: StringName = &"player"

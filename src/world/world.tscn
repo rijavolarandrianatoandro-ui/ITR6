@@ -42,4 +42,26 @@ top_level = true
 zoom = Vector2(1.6, 1.6)
 editor_draw_limits = true
 
-[node name="PhantomCameraHost"
+[node name="PhantomCameraHost" type="Node" parent="Camera2D" unique_id=1249687347]
+process_priority = 300
+process_physics_priority = 300
+script = ExtResource("4_host")
+
+[node name="PhantomCamera2D" type="Node2D" parent="." unique_id=344287020]
+top_level = true
+script = ExtResource("3_pcam")
+priority = 1
+follow_mode = 2
+zoom = Vector2(1.6, 1.6)
+tween_resource = SubResource("Resource_wg6dd")
+tween_on_load = false
+follow_damping = true
+draw_limits = true
+
+[node name="EntitySpawner" type="MultiplayerSpawner" parent="." unique_id=672192671]
+spawn_path = NodePath("../Entities")
+
+[node name="Controls" type="Node" parent="." unique_id=1609457855]
+script = ExtResource("6_controls")
+
+[node name="HUD" parent="." unique_id=2023310243 instance=ExtResource("5_hud")]

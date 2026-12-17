@@ -98,4 +98,4 @@ func process_flash(delta: float) -> void:
 	if _actor == null or _flash <= 0.0:
 		return
 	_flash = maxf(_flash - delta * FLASH_SPEED, 0.0)
-	_actor.modulate = Color(1.0 + _flash, 1.0 - _flash * 0.5, 1.0 - _flash * 0.5)
+	_actor.modulate = Color(1.0 + _flash * 0.9, 1.0 + _flash * 0.9, 1.0 + _flash * 0.9)

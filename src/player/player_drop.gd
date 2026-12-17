@@ -51,11 +51,18 @@ func jump() -> void:
 	fall_time = 0.0
 	_player.velocity = Vector2.ZERO
 	_player.visuals.set_scale_factor(1.0)
+	# Protégé dès le saut : la descente compte (les bots ignorent le parachutiste).
+	_player.health.start_protection(FALL_DURATION + PlayerHealth.LANDING_GRACE)
 	_player.notify_state_changed()
 
 
 func land() -> void:
 	_player.state = Player.State.ALIVE
 	_player.visuals.set_scale_factor(1.0)
+	# Quelques secondes pour souffler : sans ça, un joueur qui atterrit au milieu
+	# des bots est éliminé avant d'avoir pu ramasser un bâton.
+	_player.health.start_protection(PlayerHealth.LANDING_GRACE)
+	PlayerWorld.popup(_player, "Protégé %d s" % int(PlayerHealth.LANDING_GRACE),
+		Color(0.7, 0.95, 1.0))
 	PlayerWorld.pulse(_player, _player.global_position, _player.visuals.accent_color(), LANDING_PULSE)
 	_player.notify_state_changed()

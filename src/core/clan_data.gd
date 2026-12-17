@@ -32,6 +32,13 @@ const ACCENT_COLORS: Dictionary = {
 	Clan.ENGINEER: Color(0.85, 0.9, 1.0),
 }
 
+## Vision : le facteur appliqué au zoom de la caméra (plus petit = voit plus large).
+const VISION_FACTOR: Dictionary = {
+	Clan.WARRIOR: 1.0,
+	Clan.SCOUT: 0.82,
+	Clan.ENGINEER: 1.0,
+}
+
 ## Statistiques de base par clan.
 ## max_hp       : points de vie de départ
 ## speed        : vitesse de déplacement (px/s)
@@ -44,7 +51,7 @@ const STATS: Dictionary = {
 		"max_hp": 160.0,
 		"speed": 190.0,
 		"melee": 26.0,
-		"harvest": 12.0,
+		"harvest": 22.0,
 		"range_mult": 1.0,
 		"craft_mult": 1.0,
 	},
@@ -52,7 +59,7 @@ const STATS: Dictionary = {
 		"max_hp": 110.0,
 		"speed": 260.0,
 		"melee": 16.0,
-		"harvest": 14.0,
+		"harvest": 26.0,
 		"range_mult": 1.45,
 		"craft_mult": 1.0,
 	},
@@ -60,7 +67,7 @@ const STATS: Dictionary = {
 		"max_hp": 130.0,
 		"speed": 205.0,
 		"melee": 18.0,
-		"harvest": 30.0,
+		"harvest": 34.0,
 		"range_mult": 1.15,
 		"craft_mult": 0.7,
 	},

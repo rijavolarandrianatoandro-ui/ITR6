@@ -6,7 +6,7 @@ extends RefCounted
 ## Responsabilité unique : ces textes, aucune donnée de jeu n'est modifiée ici.
 
 const HARVEST_HINT: String = "ACTION : récolter %s (%d PV)   |   TIR : attaquer   |   ANNULER : fermer"
-const CRAFT_HINT: String = "ACTION : ouvrir le craft   |   TIR : attaquer   |   Joystick : se déplacer et viser"
+const CRAFT_HINT: String = "TIR : attaquer   |   Icônes en haut à droite : fabriquer   |   Joystick droit : viser"
 const DEAD_HINT: String = "R : rejouer   |   Retour arrière : menu"
 const JUMP_STATUS: String = "Appuyez sur ACTION pour sauter en parachute !"
 

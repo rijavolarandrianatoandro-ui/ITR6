@@ -27,7 +27,7 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	collision_layer = Layers.PROJECTILE
 	# Un tir de bot ne touche que les joueurs, un tir de joueur touche bots + ressources.
-	collision_mask = Layers.PLAYER if from_bot else (Layers.BOT | Layers.RESOURCE)
+	collision_mask = (Layers.PLAYER if from_bot else (Layers.BOT | Layers.RESOURCE)) | Layers.WALL
 	_apply_look()
 
 
