@@ -1,0 +1,206 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/ui/craft_menu.gd" id="1_craft"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_craft"]
+bg_color = Color(0.75, 0.55, 0.2, 0.95)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close"]
+bg_color = Color(0.35, 0.38, 0.45, 0.95)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="CraftMenu" type="Control"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_craft")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Panel" type="ColorRect" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -200.0
+offset_right = 250.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.1, 0.12, 0.16, 0.96)
+
+[node name="Title" type="Label" parent="Panel"]
+offset_left = 20.0
+offset_top = 14.0
+offset_right = 480.0
+offset_bottom = 46.0
+theme_override_font_sizes/font_size = 20
+text = "CRAFT RAPIDE"
+horizontal_alignment = 1
+
+[node name="Recipe0" type="ColorRect" parent="Panel"]
+offset_left = 16.0
+offset_top = 56.0
+offset_right = 484.0
+offset_bottom = 152.0
+color = Color(0.16, 0.18, 0.23, 0.9)
+
+[node name="Name" type="Label" parent="Panel/Recipe0"]
+offset_left = 12.0
+offset_top = 6.0
+offset_right = 320.0
+offset_bottom = 30.0
+theme_override_font_sizes/font_size = 16
+text = "Lance en bois"
+
+[node name="Desc" type="Label" parent="Panel/Recipe0"]
+offset_left = 12.0
+offset_top = 30.0
+offset_right = 320.0
+offset_bottom = 50.0
+theme_override_font_sizes/font_size = 11
+text = "Mêlée rapide"
+
+[node name="Cost" type="Label" parent="Panel/Recipe0"]
+offset_left = 12.0
+offset_top = 52.0
+offset_right = 320.0
+offset_bottom = 74.0
+theme_override_font_sizes/font_size = 13
+text = "20 bois + 0 pierre"
+
+[node name="Craft" type="Button" parent="Panel/Recipe0"]
+offset_left = 330.0
+offset_top = 28.0
+offset_right = 464.0
+offset_bottom = 68.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_craft")
+theme_override_styles/hover = SubResource("StyleBoxFlat_craft")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_craft")
+text = "FABRIQUER"
+
+[node name="Recipe1" type="ColorRect" parent="Panel"]
+offset_left = 16.0
+offset_top = 160.0
+offset_right = 484.0
+offset_bottom = 256.0
+color = Color(0.16, 0.18, 0.23, 0.9)
+
+[node name="Name" type="Label" parent="Panel/Recipe1"]
+offset_left = 12.0
+offset_top = 6.0
+offset_right = 320.0
+offset_bottom = 30.0
+theme_override_font_sizes/font_size = 16
+text = "Arc primitif"
+
+[node name="Desc" type="Label" parent="Panel/Recipe1"]
+offset_left = 12.0
+offset_top = 30.0
+offset_right = 320.0
+offset_bottom = 50.0
+theme_override_font_sizes/font_size = 11
+text = "Arme à distance"
+
+[node name="Cost" type="Label" parent="Panel/Recipe1"]
+offset_left = 12.0
+offset_top = 52.0
+offset_right = 320.0
+offset_bottom = 74.0
+theme_override_font_sizes/font_size = 13
+text = "30 bois + 10 pierre"
+
+[node name="Craft" type="Button" parent="Panel/Recipe1"]
+offset_left = 330.0
+offset_top = 28.0
+offset_right = 464.0
+offset_bottom = 68.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_craft")
+theme_override_styles/hover = SubResource("StyleBoxFlat_craft")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_craft")
+text = "FABRIQUER"
+
+[node name="Recipe2" type="ColorRect" parent="Panel"]
+offset_left = 16.0
+offset_top = 264.0
+offset_right = 484.0
+offset_bottom = 360.0
+color = Color(0.16, 0.18, 0.23, 0.9)
+
+[node name="Name" type="Label" parent="Panel/Recipe2"]
+offset_left = 12.0
+offset_top = 6.0
+offset_right = 320.0
+offset_bottom = 30.0
+theme_override_font_sizes/font_size = 16
+text = "Bouclier d'écorce"
+
+[node name="Desc" type="Label" parent="Panel/Recipe2"]
+offset_left = 12.0
+offset_top = 30.0
+offset_right = 320.0
+offset_bottom = 50.0
+theme_override_font_sizes/font_size = 11
+text = "Bouclier visuel et +40 PV"
+
+[node name="Cost" type="Label" parent="Panel/Recipe2"]
+offset_left = 12.0
+offset_top = 52.0
+offset_right = 320.0
+offset_bottom = 74.0
+theme_override_font_sizes/font_size = 13
+text = "15 bois + 30 pierre"
+
+[node name="Craft" type="Button" parent="Panel/Recipe2"]
+offset_left = 330.0
+offset_top = 28.0
+offset_right = 464.0
+offset_bottom = 68.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_craft")
+theme_override_styles/hover = SubResource("StyleBoxFlat_craft")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_craft")
+text = "FABRIQUER"
+
+[node name="Message" type="Label" parent="Panel"]
+offset_left = 20.0
+offset_top = 364.0
+offset_right = 320.0
+offset_bottom = 388.0
+theme_override_font_sizes/font_size = 13
+text = "Choisis ton équipement."
+
+[node name="CloseButton" type="Button" parent="Panel"]
+offset_left = 330.0
+offset_top = 362.0
+offset_right = 464.0
+offset_bottom = 398.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_close")
+theme_override_styles/hover = SubResource("StyleBoxFlat_close")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_close")
+text = "ANNULER"

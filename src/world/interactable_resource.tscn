@@ -1,0 +1,62 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/world/interactable_resource.gd" id="1_resource"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_res"]
+size = Vector2(26, 26)
+
+[node name="InteractableResource" type="StaticBody2D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_resource")
+
+[node name="Shadow" type="Polygon2D" parent="."]
+position = Vector2(4, 5)
+z_index = -1
+polygon = PackedVector2Array(-13, -13, 13, -13, 13, 13, -13, 13)
+color = Color(0, 0, 0, 0.16)
+
+[node name="Body" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-13, -13, 13, -13, 13, 13, -13, 13)
+color = Color(0.09, 0.32, 0.14, 1)
+
+[node name="Detail" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-4, 11, 4, 11, 4, 19, -4, 19)
+color = Color(0.35, 0.24, 0.12, 1)
+
+[node name="Outline" type="Line2D" parent="."]
+points = PackedVector2Array(-13, -13, 13, -13, 13, 13, -13, 13, -13, -13)
+width = 2.0
+default_color = Color(0, 0, 0, 0.45)
+antialiased = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_res")
+
+[node name="HealthBar" type="Node2D" parent="."]
+position = Vector2(0, -28)
+visible = false
+
+[node name="Bg" type="ColorRect" parent="HealthBar"]
+offset_left = -16.0
+offset_top = -3.0
+offset_right = 16.0
+offset_bottom = 3.0
+color = Color(0.08, 0.08, 0.1, 0.75)
+
+[node name="Fill" type="ColorRect" parent="HealthBar"]
+offset_left = -15.0
+offset_top = -2.0
+offset_right = 15.0
+offset_bottom = 2.0
+color = Color(1, 0.45, 0.25, 1)
+
+[node name="NameLabel" type="Label" parent="."]
+visible = false
+offset_left = -40.0
+offset_top = -48.0
+offset_right = 40.0
+offset_bottom = -32.0
+theme_override_font_sizes/font_size = 10
+text = "Arbre"
+horizontal_alignment = 1

@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://dqi271li2ewb"]
+
+[ext_resource type="Script" uid="uid://bdsk81yodvvb0" path="res://src/world/world.gd" id="1_world"]
+[ext_resource type="Script" uid="uid://exutc51fykdt" path="res://src/world/world_map.gd" id="2_map"]
+[ext_resource type="Script" uid="uid://bhexx6mj1xv3q" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_2d.gd" id="3_pcam"]
+[ext_resource type="Script" uid="uid://bd046eokvcnu2" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="4_host"]
+[ext_resource type="Script" uid="uid://8umksf8e80fw" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="5_5kmgb"]
+[ext_resource type="PackedScene" path="res://src/ui/hud.tscn" id="5_hud"]
+[ext_resource type="Script" uid="uid://c52kyorabw5wf" path="res://src/world/world_controls.gd" id="6_controls"]
+
+[sub_resource type="Environment" id="Environment_glow"]
+background_mode = 3
+glow_enabled = true
+glow_levels/1 = 1.0
+glow_intensity = 0.55
+glow_bloom = 0.1
+glow_hdr_threshold = 0.72
+
+[sub_resource type="Resource" id="Resource_wg6dd"]
+script = ExtResource("5_5kmgb")
+
+[node name="World" type="Node2D" unique_id=311304851]
+script = ExtResource("1_world")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=574396359]
+environment = SubResource("Environment_glow")
+
+[node name="Map" type="Node2D" parent="." unique_id=1863413234]
+script = ExtResource("2_map")
+
+[node name="Terrain" type="Sprite2D" parent="Map" unique_id=249205696]
+texture_filter = 1
+
+[node name="Grid" type="Node2D" parent="Map" unique_id=2028832575]
+
+[node name="Resources" type="Node2D" parent="Map" unique_id=386519288]
+
+[node name="Entities" type="Node2D" parent="." unique_id=851218246]
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=2128020800]
+top_level = true
+zoom = Vector2(1.6, 1.6)
+editor_draw_limits = true
+
+[node name="PhantomCameraHost"
