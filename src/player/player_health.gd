@@ -53,6 +53,7 @@ func take_damage(amount: float, from: Node) -> void:
 			_player.visuals.set_shield_visible(false)
 	if amount > 0.0:
 		hp -= amount
+		_player.visuals.recoil(0.8)
 		if not _player.is_bot:
 			Sfx.play(Sfx.Sound.HIT_FLESH, 2.0)
 		PlayerWorld.popup(_player, "-%d" % int(round(amount)), Color(1.0, 0.5, 0.4))

@@ -55,6 +55,7 @@ func popup(world_position: Vector2, text: String, color: Color) -> void:
 	label.z_index = 20
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_world.entity_root.add_child(label)
+	Oblique.upright(label)
 	label.global_position = world_position
 	var tween: Tween = _world.create_tween()
 	tween.set_parallel(true)

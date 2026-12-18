@@ -1,6 +1,6 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3 uid="uid://cx4iw7mexlbc5"]
 
-[ext_resource type="Script" path="res://src/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Script" uid="uid://ciw8vdh5pefvc" path="res://src/ui/main_menu.gd" id="1_menu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_main"]
 bg_color = Color(0.14, 0.16, 0.22, 0.95)
@@ -23,21 +23,30 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=219768301]
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="Backdrop" type="ColorRect" parent="."]
+[node name="Backdrop" type="ColorRect" parent="." unique_id=1732103687]
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = -80.0
+offset_right = 3.0
+offset_bottom = -80.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.05, 0.06, 0.1, 1)
 
-[node name="Title" type="Label" parent="."]
+[node name="Title" type="Label" parent="." unique_id=1529251917]
+layout_mode = 0
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -500.0
@@ -46,10 +55,11 @@ offset_right = 500.0
 offset_bottom = 60.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 30
-text = "ITR 2006 — TIR & SURVIE (PROTOTYPE MVP)"
+text = "ITR 2006"
 horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="."]
+[node name="Subtitle" type="Label" parent="." unique_id=1109239462]
+layout_mode = 0
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -560.0
@@ -57,20 +67,24 @@ offset_top = 58.0
 offset_right = 560.0
 offset_bottom = 82.0
 grow_horizontal = 2
-theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 1)
-text = "Vue de dessus, carte immense générée procéduralement, aucun asset externe : uniquement des formes géométriques."
+theme_override_font_sizes/font_size = 13
+visible = false
+text = ""
 horizontal_alignment = 1
 
-[node name="ModeLabel" type="Label" parent="."]
+[node name="ModeLabel" type="Label" parent="." unique_id=1037741353]
+layout_mode = 0
 offset_left = 40.0
 offset_top = 96.0
 offset_right = 500.0
 offset_bottom = 120.0
 theme_override_font_sizes/font_size = 18
-text = "1. Mode de jeu"
+visible = false
+text = ""
 
-[node name="SoloButton" type="Button" parent="."]
+[node name="SoloButton" type="Button" parent="." unique_id=1248582120]
+layout_mode = 0
 offset_left = 40.0
 offset_top = 126.0
 offset_right = 290.0
@@ -78,11 +92,12 @@ offset_bottom = 168.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_main")
-theme_override_styles/hover = SubResource("StyleBoxFlat_main")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_main")
+theme_override_styles/hover = SubResource("StyleBoxFlat_main")
 text = "○ Solo vs Bots"
 
-[node name="MultiButton" type="Button" parent="."]
+[node name="MultiButton" type="Button" parent="." unique_id=1057020281]
+layout_mode = 0
 offset_left = 300.0
 offset_top = 126.0
 offset_right = 550.0
@@ -90,19 +105,22 @@ offset_bottom = 168.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_main")
-theme_override_styles/hover = SubResource("StyleBoxFlat_main")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_main")
+theme_override_styles/hover = SubResource("StyleBoxFlat_main")
 text = "○ Multijoueur (local)"
 
-[node name="ClanLabel" type="Label" parent="."]
+[node name="ClanLabel" type="Label" parent="." unique_id=922687121]
+layout_mode = 0
 offset_left = 40.0
 offset_top = 182.0
 offset_right = 500.0
 offset_bottom = 206.0
 theme_override_font_sizes/font_size = 18
-text = "2. Choisis ton clan"
+visible = false
+text = ""
 
-[node name="ClanButton0" type="Button" parent="."]
+[node name="ClanButton0" type="Button" parent="." unique_id=962719403]
+layout_mode = 0
 offset_left = 40.0
 offset_top = 212.0
 offset_right = 280.0
@@ -110,11 +128,12 @@ offset_bottom = 254.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_main")
-theme_override_styles/hover = SubResource("StyleBoxFlat_main")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_main")
+theme_override_styles/hover = SubResource("StyleBoxFlat_main")
 text = "○ Guerrier"
 
-[node name="Swatch" type="ColorRect" parent="ClanButton0"]
+[node name="Swatch" type="ColorRect" parent="ClanButton0" unique_id=193902714]
+layout_mode = 0
 offset_left = 220.0
 offset_top = 8.0
 offset_right = 268.0
@@ -122,7 +141,8 @@ offset_bottom = 34.0
 mouse_filter = 2
 color = Color(0.85, 0.25, 0.2, 1)
 
-[node name="ClanButton1" type="Button" parent="."]
+[node name="ClanButton1" type="Button" parent="." unique_id=1749292589]
+layout_mode = 0
 offset_left = 290.0
 offset_top = 212.0
 offset_right = 530.0
@@ -130,11 +150,12 @@ offset_bottom = 254.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_main")
-theme_override_styles/hover = SubResource("StyleBoxFlat_main")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_main")
+theme_override_styles/hover = SubResource("StyleBoxFlat_main")
 text = "○ Éclaireur"
 
-[node name="Swatch" type="ColorRect" parent="ClanButton1"]
+[node name="Swatch" type="ColorRect" parent="ClanButton1" unique_id=833269157]
+layout_mode = 0
 offset_left = 220.0
 offset_top = 8.0
 offset_right = 268.0
@@ -142,7 +163,8 @@ offset_bottom = 34.0
 mouse_filter = 2
 color = Color(0.25, 0.75, 0.35, 1)
 
-[node name="ClanButton2" type="Button" parent="."]
+[node name="ClanButton2" type="Button" parent="." unique_id=1733041947]
+layout_mode = 0
 offset_left = 40.0
 offset_top = 262.0
 offset_right = 280.0
@@ -150,11 +172,12 @@ offset_bottom = 304.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_main")
-theme_override_styles/hover = SubResource("StyleBoxFlat_main")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_main")
+theme_override_styles/hover = SubResource("StyleBoxFlat_main")
 text = "○ Ingénieur"
 
-[node name="Swatch" type="ColorRect" parent="ClanButton2"]
+[node name="Swatch" type="ColorRect" parent="ClanButton2" unique_id=693011768]
+layout_mode = 0
 offset_left = 220.0
 offset_top = 8.0
 offset_right = 268.0
@@ -162,43 +185,47 @@ offset_bottom = 34.0
 mouse_filter = 2
 color = Color(0.3, 0.55, 0.95, 1)
 
-[node name="ClanInfo" type="Label" parent="."]
+[node name="ClanInfo" type="Label" parent="." unique_id=29782358]
+layout_mode = 0
 offset_left = 40.0
 offset_top = 312.0
 offset_right = 550.0
 offset_bottom = 392.0
-theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.78, 0.82, 0.9, 1)
-text = ""
-autowrap_mode = 3
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 0
+visible = false
 
-[node name="BotsLabel" type="Label" parent="."]
+[node name="BotsLabel" type="Label" parent="." unique_id=932103083]
+layout_mode = 0
 offset_left = 40.0
 offset_top = 400.0
 offset_right = 150.0
 offset_bottom = 424.0
 theme_override_font_sizes/font_size = 14
-text = "Bots (solo)"
+text = "Bots"
 
-[node name="BotsSlider" type="HSlider" parent="."]
+[node name="BotsSlider" type="HSlider" parent="." unique_id=1328826512]
+layout_mode = 0
 offset_left = 160.0
 offset_top = 402.0
 offset_right = 360.0
 offset_bottom = 428.0
 min_value = 5.0
 max_value = 10.0
-step = 1.0
 value = 6.0
 
-[node name="BotsValue" type="Label" parent="."]
+[node name="BotsValue" type="Label" parent="." unique_id=420455139]
+layout_mode = 0
 offset_left = 372.0
 offset_top = 400.0
 offset_right = 470.0
 offset_bottom = 424.0
 theme_override_font_sizes/font_size = 14
-text = "6 bots"
+text = "6"
 
-[node name="StartButton" type="Button" parent="."]
+[node name="StartButton" type="Button" parent="." unique_id=463952777]
+layout_mode = 0
 offset_left = 40.0
 offset_top = 440.0
 offset_right = 550.0
@@ -206,86 +233,105 @@ offset_bottom = 496.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxFlat_start")
-theme_override_styles/hover = SubResource("StyleBoxFlat_start")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_start")
-text = "DÉMARRER LA PARTIE"
+theme_override_styles/hover = SubResource("StyleBoxFlat_start")
+text = "JOUER"
 
-[node name="HintText" type="Label" parent="."]
+[node name="HintText" type="Label" parent="." unique_id=576952120]
+layout_mode = 0
 offset_left = 40.0
 offset_top = 506.0
 offset_right = 550.0
-offset_bottom = 610.0
-theme_override_font_sizes/font_size = 12
+offset_bottom = 580.0
 theme_override_colors/font_color = Color(0.68, 0.72, 0.8, 1)
-text = ""
-autowrap_mode = 3
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 0
+visible = false
 
-[node name="PreviewBg" type="ColorRect" parent="."]
+[node name="Start3DButton" type="Button" parent="." unique_id=220340968]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 586.0
+offset_right = 550.0
+offset_bottom = 634.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_net")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_net")
+theme_override_styles/hover = SubResource("StyleBoxFlat_net")
+text = "JOUER 3D"
+
+[node name="PreviewBg" type="ColorRect" parent="." unique_id=979736319]
+layout_mode = 0
 offset_left = 620.0
 offset_top = 96.0
 offset_right = 1112.0
 offset_bottom = 392.0
 color = Color(0.08, 0.1, 0.14, 0.95)
 
-[node name="PreviewShape" type="Polygon2D" parent="PreviewBg"]
+[node name="PreviewShape" type="Polygon2D" parent="PreviewBg" unique_id=393988012]
 position = Vector2(246, 150)
-polygon = PackedVector2Array(0, -46, 46, 46, -46, 46)
 color = Color(0.85, 0.25, 0.2, 1)
+polygon = PackedVector2Array(0, -46, 46, 46, -46, 46)
 
-[node name="PreviewOutline" type="Line2D" parent="PreviewBg"]
+[node name="PreviewOutline" type="Line2D" parent="PreviewBg" unique_id=423911465]
 position = Vector2(246, 150)
 points = PackedVector2Array(0, -46, 46, 46, -46, 46, 0, -46)
 width = 3.0
 default_color = Color(1, 0.85, 0.35, 1)
 
-[node name="PreviewName" type="Label" parent="PreviewBg"]
+[node name="PreviewName" type="Label" parent="PreviewBg" unique_id=853471193]
+layout_mode = 0
 offset_left = 10.0
 offset_top = 244.0
 offset_right = 482.0
 offset_bottom = 272.0
 theme_override_font_sizes/font_size = 20
-text = "Guerrier"
+visible = false
+text = ""
 horizontal_alignment = 1
 
-[node name="PreviewStats" type="Label" parent="PreviewBg"]
+[node name="PreviewStats" type="Label" parent="PreviewBg" unique_id=1850614900]
+layout_mode = 0
 offset_left = 12.0
 offset_top = 274.0
 offset_right = 480.0
 offset_bottom = 294.0
-theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.8, 0.85, 0.95, 1)
-text = ""
+theme_override_font_sizes/font_size = 12
 horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="MultiPanel" type="Control" parent="."]
+autowrap_mode = 0
 visible = false
+
+[node name="MultiPanel" type="Control" parent="." unique_id=192074945]
+visible = false
+anchors_preset = 0
 offset_left = 620.0
 offset_top = 406.0
 offset_right = 1112.0
 offset_bottom = 640.0
 
-[node name="BackendLabel" type="Label" parent="MultiPanel"]
-offset_left = 0.0
-offset_top = 0.0
+[node name="BackendLabel" type="Label" parent="MultiPanel" unique_id=1927459550]
+layout_mode = 0
 offset_right = 220.0
 offset_bottom = 22.0
 theme_override_font_sizes/font_size = 14
-text = "3. Multijoueur local"
+text = "Réseau"
 
-[node name="EnetButton" type="Button" parent="MultiPanel"]
-offset_left = 0.0
+[node name="EnetButton" type="Button" parent="MultiPanel" unique_id=1451329012]
+layout_mode = 0
 offset_top = 24.0
 offset_right = 240.0
 offset_bottom = 60.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_main")
-theme_override_styles/hover = SubResource("StyleBoxFlat_main")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_main")
+theme_override_styles/hover = SubResource("StyleBoxFlat_main")
 text = "ENet (IP directe)"
 
-[node name="GdsyncButton" type="Button" parent="MultiPanel"]
+[node name="GdsyncButton" type="Button" parent="MultiPanel" unique_id=325897221]
+layout_mode = 0
 offset_left = 250.0
 offset_top = 24.0
 offset_right = 490.0
@@ -293,26 +339,28 @@ offset_bottom = 60.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_main")
-theme_override_styles/hover = SubResource("StyleBoxFlat_main")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_main")
+theme_override_styles/hover = SubResource("StyleBoxFlat_main")
 text = "GD-Sync (addon local)"
 
-[node name="AddressLabel" type="Label" parent="MultiPanel"]
-offset_left = 0.0
+[node name="AddressLabel" type="Label" parent="MultiPanel" unique_id=241108357]
+layout_mode = 0
 offset_top = 68.0
 offset_right = 80.0
 offset_bottom = 88.0
 theme_override_font_sizes/font_size = 12
 text = "Adresse"
 
-[node name="AddressEdit" type="LineEdit" parent="MultiPanel"]
+[node name="AddressEdit" type="LineEdit" parent="MultiPanel" unique_id=293249738]
+layout_mode = 0
 offset_left = 90.0
 offset_top = 66.0
 offset_right = 260.0
 offset_bottom = 92.0
 text = "127.0.0.1"
 
-[node name="PortLabel" type="Label" parent="MultiPanel"]
+[node name="PortLabel" type="Label" parent="MultiPanel" unique_id=374970578]
+layout_mode = 0
 offset_left = 272.0
 offset_top = 68.0
 offset_right = 312.0
@@ -320,41 +368,44 @@ offset_bottom = 88.0
 theme_override_font_sizes/font_size = 12
 text = "Port"
 
-[node name="PortEdit" type="LineEdit" parent="MultiPanel"]
+[node name="PortEdit" type="LineEdit" parent="MultiPanel" unique_id=459781585]
+layout_mode = 0
 offset_left = 322.0
 offset_top = 66.0
 offset_right = 420.0
 offset_bottom = 92.0
 text = "27015"
 
-[node name="LobbyLabel" type="Label" parent="MultiPanel"]
-offset_left = 0.0
+[node name="LobbyLabel" type="Label" parent="MultiPanel" unique_id=431719688]
+layout_mode = 0
 offset_top = 96.0
 offset_right = 80.0
 offset_bottom = 116.0
 theme_override_font_sizes/font_size = 12
 text = "Lobby"
 
-[node name="LobbyEdit" type="LineEdit" parent="MultiPanel"]
+[node name="LobbyEdit" type="LineEdit" parent="MultiPanel" unique_id=1835103343]
+layout_mode = 0
 offset_left = 90.0
 offset_top = 94.0
 offset_right = 260.0
 offset_bottom = 120.0
 text = "ITR2006"
 
-[node name="HostButton" type="Button" parent="MultiPanel"]
-offset_left = 0.0
+[node name="HostButton" type="Button" parent="MultiPanel" unique_id=269100687]
+layout_mode = 0
 offset_top = 128.0
 offset_right = 230.0
 offset_bottom = 168.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_net")
-theme_override_styles/hover = SubResource("StyleBoxFlat_net")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_net")
+theme_override_styles/hover = SubResource("StyleBoxFlat_net")
 text = "HÉBERGER"
 
-[node name="JoinButton" type="Button" parent="MultiPanel"]
+[node name="JoinButton" type="Button" parent="MultiPanel" unique_id=467576503]
+layout_mode = 0
 offset_left = 240.0
 offset_top = 128.0
 offset_right = 470.0
@@ -362,16 +413,15 @@ offset_bottom = 168.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_net")
-theme_override_styles/hover = SubResource("StyleBoxFlat_net")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_net")
+theme_override_styles/hover = SubResource("StyleBoxFlat_net")
 text = "REJOINDRE"
 
-[node name="NetStatus" type="Label" parent="MultiPanel"]
-offset_left = 0.0
+[node name="NetStatus" type="Label" parent="MultiPanel" unique_id=1653873342]
+layout_mode = 0
 offset_top = 176.0
 offset_right = 490.0
 offset_bottom = 232.0
-theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.85, 0.9, 0.7, 1)
-text = ""
-autowrap_mode = 3
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 0

@@ -3,7 +3,7 @@
 Prototype jouable d'un jeu de tir/survie top-down **100 % formes géométriques** :
 aucun asset externe (pas de sprites, pas de polices, pas de sons importés).
 
-Scène principale : `res://src/ui/main_menu.tscn` (F5 dans l'éditeur).
+Scène principale : `res://src/ui/main_menu.tscn` (F5 dans l'éditeur). Prototype 3D isolé : `res://src/world/prototype_3d.tscn` (ouvrir puis lancer pour l'essayer ; WASD/flèches pour bouger).
 
 ---
 
@@ -13,7 +13,7 @@ Scène principale : `res://src/ui/main_menu.tscn` (F5 dans l'éditeur).
 |---|---|
 | 1. Aucun fichier brouillon, aucun fichier à la racine (`test*`, `temp*`) | ✅ respecté (doc déplacée dans `docs/`) |
 | 2. Architecture `res://src/` : `core/`, `player/`, `weapons/`, `world/`, `ui/` | ✅ respecté |
-| 3. Scripts < 150 lignes, une responsabilité, typage strict, commentaires FR | ✅ respecté : 59 scripts, 88 lignes en moyenne, le plus long fait 149 lignes |
+| 3. Scripts < 150 lignes, une responsabilité, typage strict, commentaires FR | ✅ respecté : 67 scripts, 84 lignes en moyenne, le plus long fait 149 lignes |
 | 4. Brique par brique | ✅ chaque brique est livrée et expliquée séparément |
 | 5. DA épurée, formes douces, ombres légères, Glow via `WorldEnvironment` | ✅ respecté : lueur douce, ombres portées, carte lissée (filtre LINEAR), traits antialiasés |
 
@@ -149,6 +149,31 @@ flowchart LR
 - **Durée bornée** : la zone se referme en ~4 min 30, ce qui élimine les traînards et
   ramène les parties dans la cible de 3 à 7 minutes.
 
+### Vue oblique « 45° » et personnage
+
+- **Vue** (`Oblique`) : le monde est vu d'un peu plus haut, comme dans *Polytopia*. C'est un
+  **projection isométrique 2D** : la caméra tourne de 45° et écrase l'axe vertical à ×0,72 (cos 45°). : tout ce qui est
+  couché au sol devient naturellement une ellipse (anneaux de zone, ombres, murs) sans
+  toucher à la physique, aux collisions ni au réseau, qui restent en coordonnées « plates ».
+- **Éléments verticaux redressés** : le corps du personnage, les arbres, les rochers, les
+  tourelles, les étiquettes et les textes flottants appellent `Oblique.upright()`, qui
+  annule l'écrasement pour eux seuls (échelle 1 / 0,72 en Y).
+- **Personnage** : corps **blanc translucide** (alpha 0,85) — un léger rose pour les
+  ennemis — redressé, sans rotation : c'est le **repère de visée** (`Rig`) qui tourne, avec
+  l'arme, le viseur et **deux mains flottantes**. La couleur du clan passe dans le halo
+  (`SoftGlow`, mélange additif), les mains, l'arme et la traînée.
+- **Animations procédurales** (`PlayerAnim`) : **respiration** au repos (échelle ±1,8 %),
+  **inclinaison** quand il accélère (rotation jusqu'à 0,1 rad + décalage de 4 px dans la
+  direction du mouvement) et **recul** élastique quand il frappe ou qu'il encaisse.
+- **Traînée** (`PlayerTrail`) : `Line2D` de 14 points échantillonnés toutes les 35 ms, avec
+  un dégradé qui s'efface vers l'arrière ; à l'arrêt elle se résorbe dans le personnage.
+- **Ombres** : disque noir flou (`SoftShadow`, alpha 0,40 au centre → 0 au bord) sous le
+  joueur, chaque arbre et chaque rocher ; l'ombre reste **couchée au sol**, donc la vue
+  oblique l'écrase en ellipse.
+- **Glow** (`WorldEnvironment`, mode Canvas) : intensité 0,80, bloom 0,18, seuil 0,60 et
+  un niveau de flou large — les armes, les projectiles, le halo du personnage et le flash
+  d'impact (modulate > 1) rayonnent.
+
 ---
 
 ## 4. Architecture `res://src/`
@@ -166,13 +191,21 @@ src/
 │   ├── gdsync_backend.gd   transport GD-Sync (lobby local de l'addon)
 │   ├── peer_registry.gd    table pair -> clan
 │   ├── sfx.gd              autoload : joue les bruits secs (pool de lecteurs)
-│   └── sfx_synth.gd        synthèse des 4 échantillons, aucun fichier audio
+│   ├── sfx_synth.gd        synthèse des 4 échantillons, aucun fichier audio
+│   ├── oblique.gd          vue oblique 45° : écrasement, redressement, zoom
+│   ├── soft_shadow.gd      ombre douce (dégradé radial) pour toutes les entités
+│   └── soft_glow.gd        halo lumineux additif, coloré par le clan
 ├── player/   héros découpé en composants à responsabilité unique
 │   ├── player.gd / .tscn   façade : état, boucle, API publique, signaux
 │   ├── player_stats.gd     application du bloc de statistiques du clan
 │   ├── player_health.gd    PV, bouclier, mort
 │   ├── player_inventory.gd bois, pierre, craft, arme équipée
-│   ├── player_visuals.gd   polygones, arme, bouclier, barre de vie, libellé
+│   ├── player_visuals.gd   façade graphique : corps blanc, halo, arme, traînée
+│   ├── player_body_visual.gd  polygone du clan, contour, viseur, anneau de bouclier
+│   ├── player_anim.gd      animations procédurales (respiration, inclinaison, recul)
+│   ├── player_hands.gd     deux mains flottantes qui tiennent l'arme
+│   ├── player_trail.gd     traînée de mouvement qui s'efface
+│   ├── player_health_bar.gd  barre de vie et jauge de bouclier
 │   ├── player_weapon_visual.gd  silhouette de l'arme tenue (lance / arc / poings)
 │   ├── player_marker.gd    pastille d'équipe (vert = soi, rouge = ennemi)
 │   ├── player_aim.gd       priorité de visée (stick, souris, déplacement) + aide
@@ -330,11 +363,80 @@ par `multiplayer_instantiate` en GD-Sync.
   joueur remplit le cache du son de bois, un rocher celui de la pierre, un tir d'arc celui
   de la corde, un coup de poing sur un bot celui de la chair, un coup reçu aussi (jusqu'à
   **6 sons simultanés** sans coupure), et **un bot qui frappe un arbre ne joue rien**.
+- Brique « ambiance et personnage » : ombres douces vérifiées (textures 34/52/80 px, alpha
+  0,37-0,39 au centre et **0 au bord**, 620/620 ressources ombrées), glow à 0,80 / 0,18 /
+  0,60 en mode Canvas ; vue oblique mesurée (`zoom = (1,6 ; 1,152)` soit ×0,72, éclaireur
+  `(1,312 ; 0,945)`) ; corps **blanc translucide** (0,94 / 0,97 / 1,0 / 0,85), repère de
+  visée à 4 enfants (arme, viseur, **2 mains**), halo et traînée présents, étiquettes et
+  arbres redressés (×1,389) tandis que les ombres restent couchées ; animations mesurées :
+  respiration (échelle 1,015 au repos), inclinaison (rotation 0,1 rad et décalage 4 px en
+  mouvement), recul (position ramenée à ~0 en 1,2 s), flash d'impact (modulate 1,756 puis
+  retour au blanc) ; 0 erreur et 0 avertissement en partie.
 - Non vérifié : le chemin **client** ENet (nécessite deux machines/processus) ; aucune  suite de tests automatisés (supprimée pour la règle 1) : la vérification passe par des
   parties en direct et des sondes headless.
 
+## Portage jouable en 3D isométrique (bêta solo)
+
+`res://src/world/prototype_3d.tscn` conserve désormais une première tranche jouable des
+règles 2D, portée sur `CharacterBody3D` : personnage au choix du clan du menu, bots IA
+(5–10 selon le curseur), arbres/rochers récoltables, bois/pierre, craft Lance/Arc/Bouclier,
+combat mêlée/projectiles, capacités de clan, dégâts de zone et écran de fin via le HUD 3D.
+Le terrain est un plateau orthographique 24×24 en tuiles stylisées ; arbres, rochers,
+maisons et personnages sont faits de primitives natives Godot. La version 2D reste intacte.
+Le bouton **ESSAYER LA VERSION 3D (BÊTA)** lance cette variante depuis le menu en Solo.
+
+Le 3D suit désormais aussi le largage en avion (embarquement, saut, chute contrôlée et
+atterrissage), les capacités d'Ingénieur (tourelle et mur posés), les effets de combat
+(anneaux d'impact, popups, secousses de caméra), les sons synthétisés (chute, impact,
+tir) et le zoom souris du camera. Le nombre de ressources passe à 620. Il reste non porté :
+les contrôles tactiles (joysticks virtuels), les ombres/glows/trails par personnage et la
+réplication ENet/GD-Sync ; le multijoueur 3D n'est pas activé.
+
+- `src/world/prototype_3d.gd` / `prototype_3d_population.gd` / `prototype_3d_zone.gd` :
+  boucle du match, bots/ressources et zone.
+- `src/world/prototype_3d_builder.gd` / `prototype_3d_resource.gd` : plateau et éléments 3D.
+- `src/player/prototype_3d_actor.gd` / `prototype_3d_combat.gd` / `prototype_3d_bot.gd` :
+  joueurs, stats, récolte/craft/combat et IA.
+- `src/weapons/prototype_3d_projectile.gd`, `src/ui/prototype_3d_hud.gd` : tirs et interface.
+- `src/world/prototype_3d_plane.gd` / `prototype_3d_drop.gd` : avion et chute contrôlée.
+- `src/world/prototype_3d_effects.gd` : anneaux d'impact, popups et secousses de caméra.
+- `src/world/prototype_3d_deployable.gd` : tourelle et mur de l'Ingénieur.
+
+### Étapes validées (bêta solo)
+- Menu → lancement scène 3D : ✅
+- Déplacement joueur (WASD/flèches) : ✅
+- Boule de collecte arbre → bois ajouté : ✅
+- Craft Lance/Arc/Bouclier (ressources consommées) : ✅
+- Combat mêlée (PV bots diminuent) : ✅
+- Projectile-arrow (PV ciblé diminuent) : ✅
+- Zone de rétrécissement (dommages en dehors) : ✅
+- Victoires lorsque plus de bots adverses : ✅
+- HUD 3D affiche PV/bois/pierre/arme/bots restants : ✅
+
+### Scripts respectant la règle < 150 lignes
+- `src/player/prototype_3d_actor.gd` : 142 lignes ✅
+- `src/player/prototype_3d_bot.gd` : 83 lignes ✅
+- `src/player/prototype_3d_combat.gd` : 96 lignes ✅
+- `src/world/prototype_3d.gd` : 96 lignes ✅
+- `src/world/prototype_3d_builder.gd` : 119 lignes ✅
+- `src/world/prototype_3d_population.gd` : 92 lignes ✅
+- `src/world/prototype_3d_resource.gd` : 88 lignes ✅
+- `src/world/prototype_3d_zone.gd` : 60 lignes ✅
+- `src/weapons/prototype_3d_projectile.gd` : 59 lignes ✅
+- `src/ui/prototype_3d_hud.gd` : 75 lignes ✅
+
+Aucun avertissement script ni erreur runtime nouveau pendant les essais ; le pilote
+audio de cette machine demeure en mode dummy (limitation environnementale).
+
 ## 7. Prochaines briques proposées
-1. **Marqueur d'ennemi hors écran** (flèche en bord d'écran vers le danger le plus proche),
-   complément naturel du bandeau de zone.
-2. **Test du chemin client ENet** à deux processus, puis publication web
+1. **Carte, Maison et Essence** : zone centrale sécurisée (abri lumineux + établi de craft
+   + coffre), villes/zones reliées par des routes, bidons d'essence, ennemis/zombies, et
+   jauge d'essence qui se vide en s'éloignant (le retour à la Maison sécurise le butin).
+   `SoftShadow`, `SoftGlow` et `Oblique` sont déjà prêts pour ces nouveaux éléments.
+2. **Trois armes à effets marqués** : Lame Lumineuse (arc de cercle au corps-à-corps),
+   Fusil à Impulsion (projectiles rapides, traînée brillante, étincelles à l'impact) et
+   Lance-Flammes/Plasma (jet de particules colorées) — à brancher sur `Crafting` et
+   `Projectile`, qui acceptent déjà des statistiques par arme.
+3. **Marqueur d'ennemi hors écran** (flèche en bord d'écran vers le danger le plus proche).
+4. **Test du chemin client ENet** à deux processus, puis publication web
    (`gl_compatibility` est déjà le renderer du projet).

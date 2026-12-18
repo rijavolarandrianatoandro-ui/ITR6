@@ -77,8 +77,8 @@ func set_phase(new_phase: int) -> void:
 func show_death(dead_player: Player) -> void:
 	death_overlay.visible = true
 	death_title.modulate = Color(1.0, 0.45, 0.4)
-	death_title.text = "VOUS ÊTES MORT"
-	death_score.text = "Ressources récoltées : %d bois / %d pierre      Éliminations : %d" % [
+	death_title.text = "ÉLIMINÉ"
+	death_score.text = "B %d   P %d   KO %d" % [
 		dead_player.inventory.wood, dead_player.inventory.stone, dead_player.kills]
 	craft_menu.close()
 
@@ -87,8 +87,8 @@ func show_death(dead_player: Player) -> void:
 func show_victory(victor: Player) -> void:
 	death_overlay.visible = true
 	death_title.modulate = Color(0.55, 1.0, 0.6)
-	death_title.text = "VICTOIRE !"
-	death_score.text = "Dernier survivant — Éliminations : %d      Bois %d / Pierre %d" % [
+	death_title.text = "VICTOIRE"
+	death_score.text = "KO %d   B %d   P %d" % [
 		victor.kills, victor.inventory.wood, victor.inventory.stone]
 	craft_menu.close()
 

@@ -47,6 +47,7 @@ func _build() -> void:
 	if kind == PlayerAbility.Kind.TURRET:
 		body.polygon = _octagon(TURRET_RADIUS)
 		add_child(body)
+		Oblique.upright(body)
 		add_child(_outline(body.polygon))
 		_barrel = Line2D.new()
 		_barrel.points = PackedVector2Array([Vector2(4.0, 0.0), Vector2(22.0, 0.0)])
@@ -134,6 +135,8 @@ func _outline(points: PackedVector2Array) -> Line2D:
 	line.width = 2.0
 	line.antialiased = true
 	line.default_color = OUTLINE
+	if kind == PlayerAbility.Kind.TURRET:
+		Oblique.upright(line)
 	return line
 
 

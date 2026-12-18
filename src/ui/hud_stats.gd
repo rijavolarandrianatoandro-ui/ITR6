@@ -41,7 +41,7 @@ func bind(player: Player) -> void:
 	player.stats_changed.connect(refresh_stats)
 	player.weapon_changed.connect(refresh_weapon)
 	if _clan_label != null:
-		_clan_label.text = "%s  (%s)" % [ClanData.display_name(player.clan), player.player_label]
+		_clan_label.text = ClanData.display_name(player.clan)
 	refresh_health(player.health.hp, player.health.max_hp, player.health.shield)
 	refresh_inventory(player.inventory.wood, player.inventory.stone)
 	refresh_stats()
@@ -58,15 +58,15 @@ func refresh_health(hp: float, hp_max: float, shield: float) -> void:
 		_shield_fill.size = Vector2(
 			HP_BAR_WIDTH * clampf(shield / Crafting.SHIELD_BONUS_HP, 0.0, 1.0), SHIELD_BAR_HEIGHT)
 	if _hp_label != null:
-		var shield_text: String = "  bouclier %d" % int(shield) if shield > 0.0 else ""
-		_hp_label.text = "PV %d / %d%s" % [int(ceil(hp)), int(hp_max), shield_text]
+		var shield_text: String = "+%d" % int(shield) if shield > 0.0 else ""
+		_hp_label.text = "%d/%d%s" % [int(ceil(hp)), int(hp_max), shield_text]
 
 
 func refresh_inventory(wood: int, stone: int) -> void:
 	if _wood_label != null:
-		_wood_label.text = "Bois : %d" % wood
+		_wood_label.text = "B %d" % wood
 	if _stone_label != null:
-		_stone_label.text = "Pierre : %d" % stone
+		_stone_label.text = "P %d" % stone
 	if _hud != null and _hud.craft_menu != null and _hud.craft_menu.visible:
 		_hud.craft_menu.refresh()
 
@@ -81,10 +81,9 @@ func refresh_from_player() -> void:
 func refresh_stats() -> void:
 	if _player == null or _kills_label == null:
 		return
-	_kills_label.text = "Éliminations : %d   |   Vitesse %d   |   Récolte %d" % [
-		_player.kills, int(_player.speed), int(_player.harvest_power)]
+	_kills_label.text = "KO %d" % _player.kills
 
 
 func refresh_weapon(weapon_id: int) -> void:
 	if _weapon_label != null:
-		_weapon_label.text = "Arme : %s" % Crafting.weapon_name(weapon_id)
+		_weapon_label.text = Crafting.weapon_name(weapon_id)

@@ -64,6 +64,7 @@ func _melee(stats: Dictionary) -> void:
 	PlayerWorld.pulse(_player, _player.global_position + _player.aim_dir * reach * 0.5, color, reach * 0.5)
 	if touched:
 		PlayerWorld.shake(_player, 1.0)
+	_player.visuals.recoil(0.6)
 	if hit_flesh and not _player.is_bot:
 		Sfx.play(Sfx.Sound.HIT_FLESH)
 
@@ -83,6 +84,7 @@ func _ranged(stats: Dictionary) -> void:
 	PlayerWorld.projectile(_player, origin, _player.aim_dir, damage,
 		float(stats["projectile_speed"]), float(stats["range"]) * _player.range_mult)
 	PlayerWorld.shake(_player, 0.55)
+	_player.visuals.recoil(1.0)
 	# La corde ne claque que pour le joueur local : six bots ne font pas un concert.
 	if not _player.is_bot:
 		Sfx.play(Sfx.Sound.SHOOT_ARROW)

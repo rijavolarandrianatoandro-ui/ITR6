@@ -6,6 +6,7 @@ extends Control
 ## Le panneau multijoueur vit dans MenuMulti, l'aperçu du clan dans ClanPreview.
 
 const WORLD_SCENE: String = "res://src/world/world.tscn"
+const WORLD_3D_SCENE: String = "res://src/world/prototype_3d.tscn"
 
 enum Mode { SOLO, MULTIPLAYER }
 
@@ -16,6 +17,7 @@ enum Mode { SOLO, MULTIPLAYER }
 @onready var bots_slider: HSlider = $BotsSlider
 @onready var bots_value: Label = $BotsValue
 @onready var start_button: Button = $StartButton
+@onready var start_3d_button: Button = $Start3DButton
 @onready var hint_text: Label = $HintText
 
 var mode: int = Mode.SOLO
@@ -35,6 +37,7 @@ func _ready() -> void:
 	multi.hosting_requested.connect(_on_host_pressed)
 	multi.joining_requested.connect(_on_join_pressed)
 	start_button.pressed.connect(_on_start_pressed)
+	start_3d_button.pressed.connect(_on_start_3d_pressed)
 	bots_slider.value_changed.connect(_on_bots_changed)
 	for index: int in clan_buttons.size():
 		clan_buttons[index].pressed.connect(select_clan.bind(index))
@@ -54,11 +57,11 @@ func select_mode(new_mode: int) -> void:
 	mode = new_mode
 	multi.show_panel(mode == Mode.MULTIPLAYER)
 	start_button.disabled = mode == Mode.MULTIPLAYER
+	start_3d_button.disabled = mode == Mode.MULTIPLAYER
 	_paint(solo_button, mode == Mode.SOLO)
 	_paint(multi_button, mode == Mode.MULTIPLAYER)
-	start_button.text = "DÉMARRER LA PARTIE" if mode == Mode.SOLO \
-		else "HÉBERGE ou REJOINS POUR JOUER"
-	hint_text.text = _hint_for_mode()
+	start_button.text = "JOUER"
+	hint_text.text = ""
 
 
 func select_clan(new_clan: int) -> void:
@@ -71,15 +74,7 @@ func _paint(button: Button, active: bool) -> void:
 
 
 func _on_bots_changed(value: float) -> void:
-	bots_value.text = "%d bots" % int(value)
-
-
-func _hint_for_mode() -> String:
-	if mode == Mode.SOLO:
-		return "Solo : toi + 5 à 10 bots IA qui récoltent et attaquent.\n" \
-			+ "WASD / joystick pour bouger, SPACE tirer, E action, C craft, molette = zoom."
-	return "Multijoueur local : ENet (même réseau, IP directe) ou GD-Sync (lobby local sans compte).\n" \
-		+ "L'un héberge, l'autre rejoint avec la même adresse : la carte est générée depuis le seed de l'hôte."
+	bots_value.text = "%d" % int(value)
 
 
 # --- lancement ---------------------------------------------------------------
@@ -89,6 +84,14 @@ func _on_start_pressed() -> void:
 		return
 	GameState.start_solo(clan, int(bots_slider.value))
 	_go_to_world()
+
+
+## Lance la variante 3D solo sans toucher au monde 2D ou au multijoueur actuel.
+func _on_start_3d_pressed() -> void:
+	if mode != Mode.SOLO:
+		return
+	GameState.start_solo(clan, int(bots_slider.value))
+	get_tree().change_scene_to_file(WORLD_3D_SCENE)
 
 
 func _on_host_pressed() -> void:

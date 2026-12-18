@@ -28,7 +28,7 @@ func _ready() -> void:
 	outline.default_color = Color(0.15, 0.18, 0.25, 0.9)
 	wing_line.points = PackedVector2Array([Vector2(-2.0, -24.0), Vector2(-2.0, 24.0)])
 	wing_line.default_color = Color(0.2, 0.35, 0.6, 0.9)
-	board_label.text = "ACTION = SAUTER"
+	board_label.visible = false
 
 
 func start(from: Vector2, dir: Vector2) -> void:
@@ -51,7 +51,6 @@ func _physics_process(delta: float) -> void:
 		return
 	var step: Vector2 = direction * speed * delta
 	global_position += step
-	board_label.visible = not boarded.is_empty()
 	for who: Node in boarded:
 		if who is Node2D:
 			(who as Node2D).global_position = global_position

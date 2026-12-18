@@ -9,9 +9,9 @@ var _line: Line2D = null
 
 
 func setup(actor: Player) -> void:
-	var visual: Node2D = actor.get_node_or_null("Visual") as Node2D
-	if visual != null:
-		_line = visual.get_node_or_null("WeaponLine") as Line2D
+	var rig: Node2D = actor.get_node_or_null("Rig") as Node2D
+	if rig != null:
+		_line = rig.get_node_or_null("WeaponLine") as Line2D
 
 
 func set_visible(value: bool) -> void:

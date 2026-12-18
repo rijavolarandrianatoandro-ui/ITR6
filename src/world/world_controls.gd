@@ -34,7 +34,9 @@ func setup_camera() -> void:
 	_world.pcam.limit_top = 0
 	_world.pcam.limit_right = int(size.x)
 	_world.pcam.limit_bottom = int(size.y)
-	_world.pcam.zoom = Vector2(START_ZOOM, START_ZOOM)
+	_world.camera.ignore_rotation = false
+	_world.pcam.rotation = Oblique.CAMERA_ANGLE
+	_world.pcam.zoom = Oblique.zoom(START_ZOOM)
 
 
 ## Sécurités de partie : secousse d'écran et zone qui se resserre.
@@ -52,7 +54,7 @@ func set_vision(clan_id: int) -> void:
 	if _world == null or _world.pcam == null:
 		return
 	var factor: float = float(ClanData.VISION_FACTOR.get(clan_id, 1.0))
-	_world.pcam.zoom = Vector2(START_ZOOM * factor, START_ZOOM * factor)
+	_world.pcam.zoom = Oblique.zoom(START_ZOOM * factor)
 
 
 ## La phase passe en jeu dès que le joueur local a les pieds sur terre.
@@ -91,7 +93,7 @@ func zoom_by(factor: float) -> void:
 	if _world == null or _world.pcam == null:
 		return
 	var value: float = clampf(_world.pcam.zoom.x * factor, ZOOM_MIN, ZOOM_MAX)
-	_world.pcam.zoom = Vector2(value, value)
+	_world.pcam.zoom = Oblique.zoom(value)
 
 
 ## Prépare l'émetteur de bruit de l'addon Phantom Camera (micro-secousses d'impact).

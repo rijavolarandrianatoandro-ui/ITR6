@@ -15,6 +15,7 @@ var _detail: Polygon2D = null
 var _outline: Line2D = null
 var _shape: CollisionShape2D = null
 var _health_bar: Node2D = null
+var _soft_shadow: Sprite2D = null
 var _health_fill: ColorRect = null
 var _name_label: Label = null
 var _flash: float = 0.0
@@ -29,6 +30,8 @@ func setup(actor: InteractableResource) -> void:
 	_shape = actor.get_node_or_null("CollisionShape2D") as CollisionShape2D
 	_health_bar = actor.get_node_or_null("HealthBar") as Node2D
 	_name_label = actor.get_node_or_null("NameLabel") as Label
+	Oblique.upright(_health_bar)
+	Oblique.upright(_name_label)
 	if _health_bar != null:
 		_health_fill = _health_bar.get_node_or_null("Fill") as ColorRect
 
@@ -46,16 +49,19 @@ func apply_kind(kind: int) -> void:
 	if _body != null:
 		_body.polygon = square
 		_body.color = data["color"]
-	var shadow: Polygon2D = _actor.get_node_or_null("Shadow") as Polygon2D
-	if shadow != null: shadow.polygon = square
+		Oblique.upright(_body)
+	if _soft_shadow == null and _actor != null:
+		_soft_shadow = SoftShadow.attach(_actor, half + 4.0)
 	if _outline != null:
 		_outline.points = square
 		_outline.closed = true
 		_outline.default_color = Color(0.0, 0.0, 0.0, 0.45)
+		Oblique.upright(_outline)
 	if _detail != null:
 		_detail.visible = true
 		_detail.polygon = _detail_shape(kind, half)
 		_detail.color = data["detail"]
+		Oblique.upright(_detail)
 	if _shape != null:
 		var rect: RectangleShape2D = RectangleShape2D.new()
 		rect.size = Vector2(half * 2.0, half * 2.0)

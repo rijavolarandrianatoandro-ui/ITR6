@@ -7,14 +7,16 @@
 [ext_resource type="Script" uid="uid://8umksf8e80fw" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="5_5kmgb"]
 [ext_resource type="PackedScene" path="res://src/ui/hud.tscn" id="5_hud"]
 [ext_resource type="Script" uid="uid://c52kyorabw5wf" path="res://src/world/world_controls.gd" id="6_controls"]
+[ext_resource type="Script" uid="uid://ne60vgd1y43p" path="res://src/ui/hud.gd" id="8_wg6dd"]
 
 [sub_resource type="Environment" id="Environment_glow"]
 background_mode = 3
 glow_enabled = true
 glow_levels/1 = 1.0
-glow_intensity = 0.55
-glow_bloom = 0.1
-glow_hdr_threshold = 0.72
+glow_levels/3 = 0.45
+glow_intensity = 0.8
+glow_bloom = 0.18
+glow_hdr_threshold = 0.6
 
 [sub_resource type="Resource" id="Resource_wg6dd"]
 script = ExtResource("5_5kmgb")
@@ -64,4 +66,5 @@ spawn_path = NodePath("../Entities")
 [node name="Controls" type="Node" parent="." unique_id=1609457855]
 script = ExtResource("6_controls")
 
-[node name="HUD" parent="." unique_id=2023310243 instance=ExtResource("5_hud")]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=2023310243 instance=ExtResource("5_hud")]
+script = ExtResource("8_wg6dd")
