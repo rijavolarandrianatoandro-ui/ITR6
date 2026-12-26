@@ -46,6 +46,8 @@ const VISION_FACTOR: Dictionary = {
 ## harvest      : puissance de récolte par coup
 ## range_mult   : multiplicateur de portée (armes à distance)
 ## craft_mult   : multiplicateur du coût des crafts (0.7 = -30%)
+## max_energy   : énergie maximale (actions/attaques magiques, distincte des PV)
+## energy_regen : énergie regagnée par seconde après le délai de recharge
 const STATS: Dictionary = {
 	Clan.WARRIOR: {
 		"max_hp": 160.0,
@@ -54,6 +56,8 @@ const STATS: Dictionary = {
 		"harvest": 22.0,
 		"range_mult": 1.0,
 		"craft_mult": 1.0,
+		"max_energy": 100.0,
+		"energy_regen": 22.0,
 	},
 	Clan.SCOUT: {
 		"max_hp": 110.0,
@@ -62,6 +66,8 @@ const STATS: Dictionary = {
 		"harvest": 26.0,
 		"range_mult": 1.45,
 		"craft_mult": 1.0,
+		"max_energy": 80.0,
+		"energy_regen": 26.0,
 	},
 	Clan.ENGINEER: {
 		"max_hp": 130.0,
@@ -70,6 +76,8 @@ const STATS: Dictionary = {
 		"harvest": 34.0,
 		"range_mult": 1.15,
 		"craft_mult": 0.7,
+		"max_energy": 120.0,
+		"energy_regen": 20.0,
 	},
 }
 

@@ -1,0 +1,47 @@
+Male character:
+**a player is whenever/whoever the selected character is played by the user
+first animation: @Assets/animation/Idle Style:looking.fbx
+jump bouton: jump.fbx
+ if with arme a feu:
+	
+	marcher: firing rifle/sprint forward
+	tirer:firing rifle(1)/firing rifle
+	munition over:reload
+	throw grenade: grenade throw
+	if arme pistolet: run:pistolet run
+	if hit: hit reaction 
+	if die:walkig to dying
+    **png idle in village:rifle walk to stop, rifle idle
+    ***png war: select random:time 
+		Military signaling
+		running dev roll
+die Animation:when the HP of the NPC/player=0:
+	select randomly		
+		
+climb animation:only for a player after the player:
+	1-first do: climb up wall
+	2-:climbing to the top
+	3-:climbing down wall
+
+Hit reaction:
+hit reaction:1,2,3 hit : hit reaction
+	after 3 hit : Hit Fall 
+	after that : after hit
+
+village animation:always walk/run:choose randomly which animation do
+	GO DIRECTLY TO THE GOAL(cut tree/mine type of rock)
+	cut tree/mine rock animation; cut rock
+	if there is obstacle en face: go back/find another way:(kd tree,A*,steering+replan)
+
+Fight animation:plyable:boutton fight
+	**png/npc:only when there is no more weapon
+	1,2,3em hit : select random: kicking,kicking(1),quad punch
+	4em hit:flying kick
+	5em hit:martelo 3
+	6em hit:back flip to uppercut
+	If and only if knife type/sword type equiped:
+	   only allowed: >>sword animation(folder)
+Sword animation: when sword/knife equiped: (no punch allowed,only sword)
+	select randomly any of animation(fight boutton)
+idle style: for playable:do after 30s of no interaction: select randomly
+	**fro npc/png: do after every 30mn 

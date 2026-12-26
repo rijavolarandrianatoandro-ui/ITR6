@@ -71,6 +71,18 @@ const HARNESS_GROUP := "ziva_input_harness"
 const CURSOR_COLOR := Color(1.0, 0.95, 0.4)
 const MOUSE_SHOWN_MS := 1000
 const HIDDEN_CURSOR := Vector2i(-9999, -9999)
+const JOYPAD_BUTTONS := {
+	"a": JOY_BUTTON_A,
+	"b": JOY_BUTTON_B,
+	"x": JOY_BUTTON_X,
+	"y": JOY_BUTTON_Y,
+	"back": JOY_BUTTON_BACK,
+	"start": JOY_BUTTON_START,
+	"dpad_up": JOY_BUTTON_DPAD_UP,
+	"dpad_down": JOY_BUTTON_DPAD_DOWN,
+	"dpad_left": JOY_BUTTON_DPAD_LEFT,
+	"dpad_right": JOY_BUTTON_DPAD_RIGHT,
+}
 const MOUSE_LABELS := {
 	MOUSE_BUTTON_LEFT: "LMB", MOUSE_BUTTON_RIGHT: "RMB", MOUSE_BUTTON_MIDDLE: "MMB"
 }
@@ -113,6 +125,7 @@ var _overlay_draw: Node2D = null
 var _intent := ""
 var _held: Dictionary = {}
 var _received: Dictionary = {}
+var _joypad_edges: Array[Dictionary] = []
 var _mouse_used_ms := -MOUSE_SHOWN_MS
 var _caption_fit: Dictionary = {}
 var _session_goal := ""
@@ -311,11 +324,36 @@ func _dispatch_input(entry: Dictionary, pressed: bool) -> String:
 	return _dispatch_edge(entry, pressed)
 
 
+func _dispatch_joypad(entry: Dictionary, pressed: bool) -> String:
+	var button := str(entry.get("button", ""))
+	if not JOYPAD_BUTTONS.has(button):
+		return "unknown joypad button '%s', expected one of %s" % [button, JOYPAD_BUTTONS.keys()]
+	var event := InputEventJoypadButton.new()
+	event.button_index = JOYPAD_BUTTONS[button]
+	event.pressed = pressed
+	var edge := {"button": button, "pressed": pressed, "received": false}
+	var window := get_window()
+	var observe := func(input: InputEvent) -> void:
+		if input == event and not window.gui_disable_input:
+			edge["received"] = true
+	window.window_input.connect(observe)
+	_inject(event)
+	window.window_input.disconnect(observe)
+	var focus := window.gui_get_focus_owner()
+	edge["focus"] = str(focus.get_path()) if focus != null else null
+	_joypad_edges.append(edge)
+	if edge["received"] or not pressed:
+		_note_button("Simulated " + button.capitalize().replace("Dpad ", "D-pad "), pressed)
+	return ""
+
+
 func _dispatch_edge(entry: Dictionary, pressed: bool) -> String:
+	var kind := String(entry.get("type", "action"))
+	if kind == "joypad":
+		return _dispatch_joypad(entry, pressed)
 	var button_error := _button_error(entry)
 	if not button_error.is_empty():
 		return button_error
-	var kind: String = String(entry.get("type", "action"))
 	match kind:
 		"key":
 			return _dispatch_key(entry, pressed)
@@ -387,6 +425,8 @@ func _label(entry: Dictionary) -> String:
 	match kind:
 		"key":
 			return "key:" + String(entry.get("key", ""))
+		"joypad":
+			return "joypad:" + str(entry.get("button", ""))
 		"mouse":
 			return (
 				"mouse:%s@%d,%d"
@@ -1169,6 +1209,10 @@ func _note_overlay_event(event: InputEvent) -> void:
 		pressed = action.pressed
 	else:
 		return
+	_note_button(label, pressed)
+
+
+func _note_button(label: String, pressed: bool) -> void:
 	if label.is_empty():
 		return
 	if pressed:
@@ -1230,15 +1274,16 @@ func _overlay_dirty() -> bool:
 	var cursor := (
 		Vector2i(get_viewport().get_mouse_position()) if _mouse_shown() else HIDDEN_CURSOR
 	)
+	var held := _held.hash()
 	if (
 		cursor == _sig_cursor
-		and _held.size() == _sig_held
+		and held == _sig_held
 		and _intent.length() == _sig_intent
 		and _frozen == _sig_frozen
 	):
 		return false
 	_sig_cursor = cursor
-	_sig_held = _held.size()
+	_sig_held = held
 	_sig_intent = _intent.length()
 	_sig_frozen = _frozen
 	return true
@@ -1631,6 +1676,7 @@ func _rendered_on(start_ms: int, start_drawn: int, start_physics: int) -> String
 func _op_drive(msg: Dictionary) -> Dictionary:
 	_intent = String(msg.get("intent", ""))
 	_received = {}
+	_joypad_edges = []
 	var source := String(msg.get("source", ""))
 	if source.strip_edges().is_empty():
 		return {"ok": false, "error": "game_drive needs `source`: the statements of a GDScript function body"}
@@ -1693,6 +1739,8 @@ func _op_drive(msg: Dictionary) -> Dictionary:
 		"rendered_on": rendered_on,
 		"game_received": _received.keys(),
 	}
+	if not _joypad_edges.is_empty():
+		reply["joypad"] = _joypad_edges
 	if not api.logs.is_empty():
 		reply["log"] = api.logs
 	if not released.is_empty():

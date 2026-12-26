@@ -1,83 +1,109 @@
 class_name Prototype3DBot
 extends Prototype3DActor
 
-## IA de la démo : récolte si elle ne voit personne, sinon poursuit et attaque.
+## Agent de décision autonome; les mouvements passent par une grille A*.
 
 const SIGHT_DISTANCE: float = 14.0
+const THINK_INTERVAL: float = 0.32
+const RESOURCE_SIGHT: float = 20.0
 const KEEP_DISTANCE: float = 2.0
-const THINK_INTERVAL: float = 0.35
 
-var _target: Prototype3DActor = null
-var _resource: Prototype3DResource = null
-var _think: float = 0.0
-var _wander: Vector3 = Vector3.FORWARD
+var think_interval: float = THINK_INTERVAL
+var sight_distance: float = SIGHT_DISTANCE
+var resource_sight: float = RESOURCE_SIGHT
+var wander_target: Vector3 = Vector3.ZERO
+var fsm: RTSBotFSM = RTSBotFSM.new()
+var pathfinder: RTSBotPathfinder = RTSBotPathfinder.new()
+var path: PackedVector3Array = PackedVector3Array()
+var path_index: int = 0
+var repath_left: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _last_state: int = -1
 
 
 func setup_bot(owner_world: Prototype3D, index: int, location: Vector3) -> void:
 	position = location
-	_rng.seed = index * 7919 + 17
-	_wander = Vector3(_rng.randf_range(-1.0, 1.0), 0.0, _rng.randf_range(-1.0, 1.0)).normalized()
+	_rng.seed = hash("%d:%d" % [GameState.match_seed, index])
 	configure(owner_world, index % 3, true)
 	weapon = Crafting.Weapon.BOW if index % 3 == 0 else Crafting.Weapon.FISTS
+	wander_target = location
+	fsm.setup(self)
+	pathfinder.setup(owner_world, owner_world.map_generator)
 
 
 func get_move_direction() -> Vector3:
-	_think -= get_physics_process_delta_time()
-	if _think <= 0.0:
-		_think = THINK_INTERVAL
-		_choose_target()
-	if _target != null and is_instance_valid(_target) and _target.alive:
-		var offset: Vector3 = _target.global_position - global_position
-		offset.y = 0.0
-		if offset.length() > KEEP_DISTANCE:
-			return offset.normalized()
+	if not is_inside_tree():
 		return Vector3.ZERO
-	if _resource != null and is_instance_valid(_resource):
-		var to_resource: Vector3 = _resource.global_position - global_position
-		to_resource.y = 0.0
-		if to_resource.length() > 1.7:
-			return to_resource.normalized()
-	return _wander
+	# Pendant une action (attaque/capacité/super/récolte), le bot ne bouge pas.
+	if animation_controller != null and animation_controller.is_action_locked():
+		return Vector3.ZERO
+	fsm.think(get_physics_process_delta_time())
+	if fsm.state == RTSBotFSM.State.ENGAGE and fsm.target != null \
+			and not is_instance_valid(fsm.target):
+		fsm.target = null
+		fsm.state = RTSBotFSM.State.GATHER
+	var target_position: Vector3 = fsm.desired_position()
+	if fsm.state == RTSBotFSM.State.ENGAGE and fsm.target != null \
+			and is_instance_valid(fsm.target) and fsm.target is Prototype3DActor:
+		var enemy: Prototype3DActor = fsm.target as Prototype3DActor
+		var toward: Vector3 = enemy.global_position - global_position
+		toward.y = 0.0
+		if toward.length() <= KEEP_DISTANCE:
+			return Vector3.ZERO
+	elif global_position.distance_to(target_position) < 1.8:
+		fsm.arrived()
+		return Vector3.ZERO
+	_update_path(target_position)
+	if path_index >= path.size():
+		return Vector3.ZERO
+	var next_point: Vector3 = path[path_index]
+	var direction: Vector3 = next_point - global_position
+	direction.y = 0.0
+	if direction.length() < 1.0 and path_index < path.size() - 1:
+		path_index += 1
+		next_point = path[path_index]
+		direction = next_point - global_position
+		direction.y = 0.0
+	if direction.length_squared() < 0.001:
+		return Vector3.ZERO
+	return direction.normalized()
 
 
 func process_actions() -> void:
-	if _target != null and is_instance_valid(_target) and _target.alive:
-		var offset: Vector3 = _target.global_position - global_position
+	if not is_inside_tree():
+		return
+	if fsm.state == RTSBotFSM.State.ENGAGE:
+		if fsm.target == null or not is_instance_valid(fsm.target):
+			fsm.state = RTSBotFSM.State.GATHER
+			return
+		var enemy: Prototype3DActor = fsm.target as Prototype3DActor
+		if enemy == null or not is_instance_valid(enemy) or not enemy.alive:
+			return
+		var offset: Vector3 = enemy.global_position - global_position
 		offset.y = 0.0
 		if offset.length_squared() > 0.01:
 			aim = offset.normalized()
-		if offset.length() < 3.0 or weapon == Crafting.Weapon.BOW:
+		if offset.length() <= 3.0 or weapon == Crafting.Weapon.BOW:
 			attack()
-	elif _resource != null and is_instance_valid(_resource) \
-			and global_position.distance_to(_resource.global_position) < 2.5:
-		aim = (_resource.global_position - global_position).normalized()
-		harvest()
+	elif fsm.state == RTSBotFSM.State.GATHER:
+		if fsm.target_resource != null and not is_instance_valid(fsm.target_resource):
+			fsm.target_resource = null
+		var resource: Prototype3DResource = fsm.target_resource
+		if resource != null and is_instance_valid(resource) and global_position.distance_to(resource.global_position) <= 2.7:
+			aim = (resource.global_position - global_position).normalized()
+			harvest()
 
 
-func _choose_target() -> void:
-	_target = null
-	_resource = null
-	var best_enemy: float = SIGHT_DISTANCE
-	for node: Node in get_tree().get_nodes_in_group("prototype_damageable"):
-		var actor: Prototype3DActor = node as Prototype3DActor
-		if actor == null or actor == self or actor.is_bot or not actor.alive or actor.protected > 0.0:
-			continue
-		var distance: float = global_position.distance_to(actor.global_position)
-		if distance < best_enemy:
-			best_enemy = distance
-			_target = actor
-	if _target != null:
-		return
-	var best_resource: float = 12.0
-	for node: Node in get_tree().get_nodes_in_group("prototype_resource"):
-		var resource: Prototype3DResource = node as Prototype3DResource
-		if resource == null:
-			continue
-		var distance: float = global_position.distance_to(resource.global_position)
-		if distance < best_resource:
-			best_resource = distance
-			_resource = resource
-	if _resource == null and _rng.randf() < 0.2:
-		_wander = Vector3(_rng.randf_range(-1.0, 1.0), 0.0,
-			_rng.randf_range(-1.0, 1.0)).normalized()
+func _update_path(target_position: Vector3) -> void:
+	repath_left -= get_physics_process_delta_time()
+	var changed_state: bool = fsm.state != _last_state
+	if changed_state or repath_left <= 0.0 or path.is_empty() or path_index >= path.size():
+		path = pathfinder.find_path(global_position, target_position)
+		path_index = mini(1, path.size()) if path.size() > 1 else 0
+		repath_left = 1.4
+		_last_state = fsm.state
+
+
+func _exit_tree() -> void:
+	if fsm != null:
+		fsm.state = RTSBotFSM.State.DEAD

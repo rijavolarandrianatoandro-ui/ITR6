@@ -31,6 +31,14 @@ func update_in_plane() -> void:
 		jump()
 
 
+## Avancement du largage selon l'état du héros (appelé par l'acteur).
+func process(delta: float) -> void:
+	if actor.state == Prototype3DActor.State.IN_PLANE:
+		update_in_plane()
+	elif actor.state == Prototype3DActor.State.FALLING:
+		update_falling(delta)
+
+
 func jump() -> void:
 	if actor.state != Prototype3DActor.State.IN_PLANE:
 		return
@@ -49,21 +57,26 @@ func update_falling(delta: float) -> void:
 	var progress: float = clampf(fall_time / FALL_DURATION, 0.0, 1.0)
 	var scale_value: float = lerpf(1.0, 0.45, progress)
 	if actor._visual != null:
-		actor._visual.scale = Vector3.ONE * scale_value
+		actor._visual.scale = actor._visual_base_scale * scale_value
 	var drift: Vector3 = actor.get_move_direction() * DRIFT_SPEED
-	actor.velocity = Vector3(drift.x, -3.5, drift.z)
+	# Descente calculée sur l'altitude restante : on touche le sol en FALL_DURATION.
+	var remaining: float = maxf(FALL_DURATION - fall_time, 0.1)
+	var ground_y: float = actor.world.builder.sample_height(actor.global_position) if actor.world != null else 0.0
+	var descent: float = clampf((actor.global_position.y - ground_y) / remaining, 2.0, 30.0)
+	actor.velocity = Vector3(drift.x, -descent, drift.z)
 	actor.move_and_slide()
-	if fall_time >= FALL_DURATION or actor.global_position.y <= 0.25:
+	var landing_height: float = actor.world.builder.sample_height(actor.global_position) + 0.2 if actor.world != null else 0.2
+	if fall_time >= FALL_DURATION or actor.global_position.y <= landing_height:
 		land()
 
 
 func land() -> void:
 	actor.state = Prototype3DActor.State.ALIVE
 	actor.velocity = Vector3.ZERO
-	actor.global_position.y = 0.2
+	actor.global_position.y = actor.world.builder.sample_height(actor.global_position) + 0.2 if actor.world != null else 0.2
 	actor.protected = 6.0
 	if actor._visual != null:
-		actor._visual.scale = Vector3.ONE
+		actor._visual.scale = actor._visual_base_scale
 	if actor.world != null:
 		actor.world.effects.pulse(actor.global_position, Color(0.8, 0.95, 1.0), 2.6)
 		actor.world.effects.popup(actor.global_position, "OK", Color(0.8, 0.95, 1.0))

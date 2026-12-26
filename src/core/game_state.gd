@@ -1,38 +1,41 @@
 extends Node
-## Autoload "GameState" : état partagé entre le menu principal et la partie.
+## Autoload "GameState" : etat partage entre le menu principal et la partie.
 
-enum Mode { SOLO, MULTIPLAYER }
-enum Backend { NONE, ENET, GDSYNC }
+enum Mode { SOLO, BOT_VS_BOT }
 
 var mode: Mode = Mode.SOLO
-var backend: Backend = Backend.NONE
 var clan: int = ClanData.Clan.WARRIOR
 var bot_count: int = 6
+var bot_team_count: int = 2
+var map_selection: int = RTSMapCatalog.AUTO_MAP
+var active_map: int = 0
 var match_seed: int = 0
-var join_address: String = "127.0.0.1"
-var net_port: int = 27015
-var lobby_name: String = "ITR2006"
-var start_delay: float = 1.0
 
-func is_multiplayer() -> bool:
-	return mode == Mode.MULTIPLAYER and backend != Backend.NONE
 
-func is_networked() -> bool:
-	return is_multiplayer()
+func is_bot_vs_bot() -> bool:
+	return mode == Mode.BOT_VS_BOT
 
-## Prépare une partie solo (le seed est tiré localement).
-func start_solo(clan_id: int, bots: int) -> void:
+
+## Prepare une partie contre l'IA avec une carte et une graine fraiches.
+func start_solo(clan_id: int, bots: int, selected_map: int = RTSMapCatalog.AUTO_MAP) -> void:
 	mode = Mode.SOLO
-	backend = Backend.NONE
 	clan = clan_id
-	bot_count = clampi(bots, 0, 12)
-	match_seed = randi()
+	bot_count = clampi(bots, 1, 12)
+	map_selection = selected_map
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.randomize()
+	match_seed = rng.randi()
+	active_map = RTSMapCatalog.resolve_selection(map_selection, rng)
 
-## Prépare une partie multijoueur. Le seed de la carte doit être identique
-## sur tous les pairs : il est fourni par l'hôte.
-func start_multiplayer(backend_id: Backend, clan_id: int, seed_value: int = 0) -> void:
-	mode = Mode.MULTIPLAYER
-	backend = backend_id
-	clan = clan_id
-	bot_count = 0
-	match_seed = seed_value if seed_value != 0 else randi()
+
+## Demarre une partie spectateur sans joueur controle; deux equipes de bots s'affrontent.
+func start_bot_vs_bot(bots_per_team: int, selected_map: int = RTSMapCatalog.AUTO_MAP) -> void:
+	mode = Mode.BOT_VS_BOT
+	clan = ClanData.Clan.WARRIOR
+	bot_team_count = clampi(bots_per_team, 1, 6)
+	bot_count = bot_team_count * 2
+	map_selection = selected_map
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.randomize()
+	match_seed = rng.randi()
+	active_map = RTSMapCatalog.resolve_selection(map_selection, rng)

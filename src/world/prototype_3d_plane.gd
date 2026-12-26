@@ -10,11 +10,14 @@ signal finished
 var direction: Vector3 = Vector3.FORWARD
 var boarded: Array[Prototype3DActor] = []
 var active: bool = true
+## Distance de sortie : l'avion se libère une fois hors de ces limites.
+var exit_bounds: float = 46.0
 
 
-func setup(from: Vector3, dir: Vector3) -> void:
+func setup(from: Vector3, dir: Vector3, bounds: float = 46.0) -> void:
 	position = from
 	direction = Vector3(dir.x, 0.0, dir.z).normalized()
+	exit_bounds = bounds
 	_build_mesh()
 
 
@@ -34,7 +37,7 @@ func _physics_process(delta: float) -> void:
 	for actor: Prototype3DActor in boarded:
 		if is_instance_valid(actor):
 			actor.global_position = global_position
-	if absf(global_position.x) > 46.0 or absf(global_position.z) > 46.0:
+	if absf(global_position.x) > exit_bounds or absf(global_position.z) > exit_bounds:
 		active = false
 		finished.emit()
 		queue_free()

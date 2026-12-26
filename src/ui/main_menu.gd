@@ -1,127 +1,72 @@
 class_name MainMenu
 extends Control
 
-## Menu principal : choix du mode (Solo vs Bots / Multijoueur ENet ou GD-Sync), des
-## 3 clans (couleur + statistiques) et du nombre de bots.
-## Le panneau multijoueur vit dans MenuMulti, l'aperçu du clan dans ClanPreview.
+## Menu principal : jouer en local, options, credits.
 
-const WORLD_SCENE: String = "res://src/world/world.tscn"
-const WORLD_3D_SCENE: String = "res://src/world/prototype_3d.tscn"
+const WORLD_SCENE: String = "res://src/world/prototype_3d.tscn"
 
-enum Mode { SOLO, MULTIPLAYER }
+enum Page { ROOT, PLAY, OPTIONS, CREDITS }
 
-@onready var solo_button: Button = $SoloButton
-@onready var multi_button: Button = $MultiButton
-@onready var multi_panel: Control = $MultiPanel
-@onready var clan_buttons: Array[Button] = [$ClanButton0, $ClanButton1, $ClanButton2]
-@onready var bots_slider: HSlider = $BotsSlider
-@onready var bots_value: Label = $BotsValue
-@onready var start_button: Button = $StartButton
-@onready var start_3d_button: Button = $Start3DButton
-@onready var hint_text: Label = $HintText
+@onready var root_page: Control = $MenuPanel/Pages/RootPage
+@onready var play_page: Control = $MenuPanel/Pages/PlayPage
+@onready var options_page: Control = $MenuPanel/Pages/OptionsPage
+@onready var credits_page: Control = $MenuPanel/Pages/CreditsPage
+@onready var language_option: OptionButton = $MenuPanel/Pages/OptionsPage/LanguageOption
+@onready var local_button: Button = $MenuPanel/Pages/PlayPage/LocalButton
+@onready var bots_slider: HSlider = $MenuPanel/Pages/PlayPage/BotsSlider
+@onready var bots_value: Label = $MenuPanel/Pages/PlayPage/BotsValue
+@onready var map_option: OptionButton = $MenuPanel/Pages/PlayPage/MapOption
 
-var mode: int = Mode.SOLO
+var page: int = Page.ROOT
 var clan: int = ClanData.Clan.WARRIOR
-
-var multi: MenuMulti = null
-var preview: ClanPreview = null
 
 
 func _ready() -> void:
-	multi = MenuMulti.new()
-	multi.setup(multi_panel)
-	preview = ClanPreview.new()
-	preview.setup(self)
-	solo_button.pressed.connect(select_mode.bind(Mode.SOLO))
-	multi_button.pressed.connect(select_mode.bind(Mode.MULTIPLAYER))
-	multi.hosting_requested.connect(_on_host_pressed)
-	multi.joining_requested.connect(_on_join_pressed)
-	start_button.pressed.connect(_on_start_pressed)
-	start_3d_button.pressed.connect(_on_start_3d_pressed)
-	bots_slider.value_changed.connect(_on_bots_changed)
-	for index: int in clan_buttons.size():
-		clan_buttons[index].pressed.connect(select_clan.bind(index))
-	NetworkManager.hosting_started.connect(_on_hosting_started)
-	NetworkManager.join_succeeded.connect(_on_join_succeeded)
-	NetworkManager.join_failed.connect(_on_join_failed)
-	NetworkManager.status_changed.connect(_on_status_changed)
-	multi.select_backend(MenuMulti.BACKEND_ENET)
-	select_mode(Mode.SOLO)
-	select_clan(clan)
-	_on_bots_changed(bots_slider.value)
+	$MenuPanel.visible = true
+	$MenuPanel/Pages/RootPage/PlayButton.pressed.connect(_show_page.bind(Page.PLAY))
+	$MenuPanel/Pages/RootPage/OptionsButton.pressed.connect(_show_page.bind(Page.OPTIONS))
+	$MenuPanel/Pages/RootPage/CreditsButton.pressed.connect(_show_page.bind(Page.CREDITS))
+	for back_button: Button in [$MenuPanel/Pages/PlayPage/BackButton, $MenuPanel/Pages/OptionsPage/OptionsBackButton, $MenuPanel/Pages/CreditsPage/CreditsBackButton]:
+		back_button.pressed.connect(_show_page.bind(Page.ROOT))
+	local_button.pressed.connect(_start_local)
+	bots_slider.value_changed.connect(_update_bot_count)
+	_update_bot_count(bots_slider.value)
+	language_option.item_selected.connect(_set_language)
+	_show_page(Page.ROOT)
 
 
-# --- sélections --------------------------------------------------------------
-
-func select_mode(new_mode: int) -> void:
-	mode = new_mode
-	multi.show_panel(mode == Mode.MULTIPLAYER)
-	start_button.disabled = mode == Mode.MULTIPLAYER
-	start_3d_button.disabled = mode == Mode.MULTIPLAYER
-	_paint(solo_button, mode == Mode.SOLO)
-	_paint(multi_button, mode == Mode.MULTIPLAYER)
-	start_button.text = "JOUER"
-	hint_text.text = ""
+func _show_page(new_page: int) -> void:
+	page = new_page
+	root_page.visible = page == Page.ROOT
+	play_page.visible = page == Page.PLAY
+	options_page.visible = page == Page.OPTIONS
+	credits_page.visible = page == Page.CREDITS
 
 
-func select_clan(new_clan: int) -> void:
-	clan = new_clan
-	preview.select(new_clan)
+func prepare_match() -> String:
+	GameState.start_solo(clan, int(bots_slider.value), map_option.get_selected_id())
+	return WORLD_SCENE
 
 
-func _paint(button: Button, active: bool) -> void:
-	button.modulate = Color(1, 1, 1, 1) if active else Color(0.62, 0.62, 0.68)
+func _start_local() -> void:
+	prepare_match()
+	get_tree().change_scene_to_file(WORLD_SCENE)
 
 
-func _on_bots_changed(value: float) -> void:
+func _update_bot_count(value: float) -> void:
 	bots_value.text = "%d" % int(value)
 
 
-# --- lancement ---------------------------------------------------------------
-
-func _on_start_pressed() -> void:
-	if mode != Mode.SOLO:
-		return
-	GameState.start_solo(clan, int(bots_slider.value))
-	_go_to_world()
+func select_clan(clan_id: int) -> void:
+	clan = clan_id
 
 
-## Lance la variante 3D solo sans toucher au monde 2D ou au multijoueur actuel.
-func _on_start_3d_pressed() -> void:
-	if mode != Mode.SOLO:
-		return
-	GameState.start_solo(clan, int(bots_slider.value))
-	get_tree().change_scene_to_file(WORLD_3D_SCENE)
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ENTER or event.keycode == KEY_SPACE):
+		if page == Page.PLAY:
+			_start_local()
 
 
-func _on_host_pressed() -> void:
-	select_mode(Mode.MULTIPLAYER)
-	multi.start_hosting(clan)
-
-
-func _on_join_pressed() -> void:
-	select_mode(Mode.MULTIPLAYER)
-	multi.start_joining(clan)
-
-
-func _on_hosting_started() -> void:
-	multi.set_status("Hôte démarré, chargement de la carte...")
-	_go_to_world()
-
-
-func _on_join_succeeded() -> void:
-	multi.set_status("Connecté, chargement de la carte...")
-	_go_to_world()
-
-
-func _on_join_failed(reason: String) -> void:
-	multi.set_status(reason)
-	NetworkManager.close()
-
-
-func _on_status_changed(text: String) -> void:
-	multi.set_status(text)
-
-
-func _go_to_world() -> void:
-	get_tree().change_scene_to_file(WORLD_SCENE)
+func _set_language(index: int) -> void:
+	var locale: String = "fr" if index == 0 else "en"
+	TranslationServer.set_locale(locale)

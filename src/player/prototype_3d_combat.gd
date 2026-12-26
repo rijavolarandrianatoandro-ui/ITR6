@@ -43,12 +43,16 @@ func _melee(reach: float, damage: float) -> void:
 		var other: Node3D = node
 		if other is Prototype3DActor:
 			var target: Prototype3DActor = other
-			if target != _actor and target.is_bot != _actor.is_bot and target.alive:
+			if target != _actor and target.alive \
+					and (not _actor.world.is_bot_vs_bot() or not _actor.world.bots_allied(_actor, target)) \
+					and (_actor.world.is_bot_vs_bot() or target.is_bot != _actor.is_bot):
 				var offset: Vector3 = target.global_position - _actor.global_position
 				offset.y = 0.0
 				if offset.length() <= reach and _actor.aim.dot(offset.normalized()) > 0.2:
-					target.take_damage(damage * (1.6 if _actor.fury_left > 0.0 else 1.0), _actor)
-		elif other is Prototype3DResource and not _actor.is_bot:
+					target.take_damage(damage * (PlayerAbility.FURY_MELEE
+						if _actor.fury_left > 0.0 else 1.0), _actor)
+		elif other is Prototype3DResource and _actor.is_bot \
+				and _actor.world.is_bot_vs_bot() and (other as Prototype3DResource).hp > 0.0:
 			(other as Prototype3DResource).take_damage(damage, _actor)
 
 
@@ -61,6 +65,20 @@ func harvest() -> void:
 		return
 	_actor.cooldown = 0.35
 	resource.take_damage(_actor.harvest_power, _actor)
+	if not _actor.is_bot:
+		_actor.gain_xp(PlayerProgress.XP_HARVEST_HIT)
+
+
+## Action contextuelle du bouton « A » : le héros fait ce que la situation permet,
+## par ordre de priorité. Un seul point d'entrée à enrichir (ramassage, montage,
+## confirmation de dialogue...) au fur et à mesure des besoins.
+func do_action() -> bool:
+	var resource: Prototype3DResource = _actor.world.nearest_resource(
+		_actor.global_position, HARVEST_RANGE)
+	if resource != null:
+		harvest()
+		return true
+	return false
 
 
 func craft(item: int) -> bool:
@@ -80,21 +98,23 @@ func craft(item: int) -> bool:
 	return true
 
 
-func cast_ability(slot: int = 0) -> void:
-	var kind: int = PlayerAbility.main_for(_actor.clan) if slot == 0 else -1
-	if slot == 1 and _actor.clan == ClanData.Clan.ENGINEER:
-		kind = PlayerAbility.Kind.WALL
+func cast_ability(slot: int = 0) -> bool:
+	var kind: int = PlayerAbility.main_for(_actor.clan) if slot == 0 \
+		else PlayerAbility.alt_for(_actor.clan)
 	if kind < 0 or not _actor.alive:
-		return
-	if slot == 0 and _actor.ability_cooldown > 0.0:
-		return
-	if slot == 1 and _actor.ability_alt_cooldown > 0.0:
-		return
-	var cooldown_time: float = float(PlayerAbility.COOLDOWNS[kind])
-	if slot == 0:
-		_actor.ability_cooldown = cooldown_time
-	else:
-		_actor.ability_alt_cooldown = cooldown_time
+		return false
+	# Pas de limite de temps côté joueur : seule l'énergie contraint l'usage.
+	# Les bots gardent un cooldown interne pour éviter le spam.
+	if _actor.is_bot:
+		if slot == 0 and _actor.ability_cooldown > 0.0:
+			return false
+		if slot == 1 and _actor.ability_alt_cooldown > 0.0:
+			return false
+		var cooldown_time: float = float(PlayerAbility.COOLDOWNS[kind])
+		if slot == 0:
+			_actor.ability_cooldown = cooldown_time
+		else:
+			_actor.ability_alt_cooldown = cooldown_time
 	match kind:
 		PlayerAbility.Kind.FURY:
 			_actor.fury_left = PlayerAbility.FURY_TIME
@@ -107,6 +127,7 @@ func cast_ability(slot: int = 0) -> void:
 	Sfx.play(Sfx.Sound.HIT_FLESH, -4.0)
 	_actor.world.add_camera_shake(0.35)
 	_actor.changed.emit()
+	return true
 
 
 func award_loot(wood_amount: int, stone_amount: int) -> void:
